@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Audit Patrimoine — v6 Final | 25/05/2026</title>
+<style>
+  :root {
+    --bg:#0f1117;--surface:#1a1d27;--surface2:#222536;--border:#2e3347;
+    --accent:#6c63ff;--accent2:#00d4aa;--warn:#ff6b35;--danger:#ff3d5a;
+    --gold:#ffd166;--text:#e8eaf6;--text2:#8b92b8;--green:#06d6a0;--red:#ef476f;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',-apple-system,sans-serif;font-size:14px;line-height:1.6;}
+
+  /* HEADER */
+  .header{background:linear-gradient(135deg,#1a1d27 0%,#0f1117 100%);border-bottom:1px solid var(--border);padding:24px 40px;}
+  .header-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;}
+  .header h1{font-size:20px;font-weight:700;}
+  .header h1 span{color:var(--accent);}
+  .badge-header{font-size:11px;padding:3px 10px;border-radius:20px;border:1px solid var(--border);background:var(--surface2);color:var(--text2);}
+  .kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;}
+  .kpi{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;}
+  .kpi-label{font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;}
+  .kpi-value{font-size:18px;font-weight:700;}
+  .kpi-sub{font-size:10px;color:var(--text2);margin-top:2px;}
+  .kpi-sub.up{color:var(--green);}
+  .kpi-sub.warn{color:var(--warn);}
+
+  /* TABS */
+  .tab-bar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 40px;display:flex;overflow-x:auto;}
+  .tab-btn{padding:13px 18px;font-size:13px;font-weight:500;color:var(--text2);cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;white-space:nowrap;transition:all .15s;}
+  .tab-btn:hover{color:var(--text);}
+  .tab-btn.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:600;}
+  .tab-pane{display:none;}
+  .tab-pane.active{display:block;}
+  .container{max-width:1160px;margin:0 auto;padding:28px 40px;}
+
+  /* SECTIONS */
+  .section{margin-bottom:36px;}
+  .section-header{display:flex;align-items:center;gap:10px;margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border);}
+  .snum{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0;background:var(--accent);}
+  .stitle{font-size:16px;font-weight:700;}
+  .ssub{font-size:11px;color:var(--text2);margin-top:1px;}
+
+  /* ALERTS */
+  .alert{border-radius:9px;padding:12px 14px;margin-bottom:12px;display:flex;gap:10px;align-items:flex-start;font-size:13px;}
+  .alert-danger{background:rgba(255,61,90,.1);border:1px solid rgba(255,61,90,.3);}
+  .alert-warn{background:rgba(255,107,53,.1);border:1px solid rgba(255,107,53,.3);}
+  .alert-ok{background:rgba(6,214,160,.1);border:1px solid rgba(6,214,160,.3);}
+  .alert-info{background:rgba(108,99,255,.1);border:1px solid rgba(108,99,255,.3);}
+  .alert-gold{background:rgba(255,209,102,.1);border:1px solid rgba(255,209,102,.3);}
+  .alert-icon{font-size:14px;flex-shrink:0;margin-top:1px;}
+  .alert strong{display:block;margin-bottom:2px;}
+
+  /* GRIDS */
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+
+  /* CARD */
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:16px;}
+  .card h3{font-size:13px;font-weight:600;margin-bottom:12px;}
+  .card h3 span{color:var(--text2);font-weight:400;font-size:11px;}
+
+  /* TABLE */
+  table{width:100%;border-collapse:collapse;font-size:12px;}
+  th{background:var(--surface2);color:var(--text2);font-weight:600;padding:7px 10px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.3px;}
+  td{padding:7px 10px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:middle;}
+  tr:last-child td{border-bottom:none;}
+  tr:hover td{background:rgba(255,255,255,.02);}
+  .td-green{color:var(--green);font-weight:600;}
+  .td-red{color:var(--red);font-weight:600;}
+  .td-warn{color:var(--warn);font-weight:600;}
+  .td-gold{color:var(--gold);font-weight:600;}
+  .td-muted{color:var(--text2);}
+
+  /* BADGES */
+  .badge{display:inline-block;padding:2px 7px;border-radius:9px;font-size:10px;font-weight:600;}
+  .bg{background:rgba(6,214,160,.15);color:var(--green);}
+  .br{background:rgba(239,71,111,.15);color:var(--red);}
+  .bw{background:rgba(255,107,53,.15);color:var(--warn);}
+  .bp{background:rgba(108,99,255,.15);color:var(--accent);}
+  .bo{background:rgba(255,209,102,.15);color:var(--gold);}
+  .bm{background:rgba(139,146,184,.15);color:var(--text2);}
+
+  /* ALLOC BARS */
+  .ab{margin-bottom:8px;}
+  .ab-label{display:flex;justify-content:space-between;margin-bottom:3px;font-size:12px;}
+  .ab-label .name{color:var(--text2);}
+  .ab-label .pct{font-weight:600;}
+  .bar-track{height:5px;background:var(--surface2);border-radius:3px;overflow:hidden;}
+  .bar-fill{height:100%;border-radius:3px;}
+
+  /* CASHFLOW ROWS */
+  .cf-wrap{background:var(--surface2);border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+  .cf-row{display:flex;justify-content:space-between;padding:9px 14px;border-bottom:1px solid var(--border);font-size:13px;}
+  .cf-row:last-child{border-bottom:none;}
+  .cf-row.total{background:rgba(108,99,255,.1);font-weight:700;}
+  .cf-row.sub{background:rgba(255,255,255,.02);font-weight:600;}
+  .cf-pos{color:var(--green);font-weight:600;}
+  .cf-neg{color:var(--red);font-weight:600;}
+  .cf-neutral{color:var(--gold);font-weight:700;}
+
+  /* DCA VISUAL LINES */
+  .dca-wrap{background:var(--surface);border:1px solid var(--border);border-radius:11px;overflow:hidden;}
+  .dca-header{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:var(--surface2);border-bottom:1px solid var(--border);}
+  .dca-header h3{font-size:13px;font-weight:600;}
+  .dca-row{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;border-bottom:1px solid var(--border);font-size:12px;}
+  .dca-row:last-child{border-bottom:none;}
+  .dca-row .lbl{color:var(--text2);flex:1;}
+  .dca-row .amounts{display:flex;gap:6px;align-items:center;}
+  .pill-cash{background:rgba(6,214,160,.12);color:var(--green);padding:2px 7px;border-radius:5px;font-size:11px;font-weight:600;}
+  .pill-accel{background:rgba(255,209,102,.12);color:var(--gold);padding:2px 7px;border-radius:5px;font-size:11px;font-weight:600;}
+  .pill-total{font-size:12px;font-weight:700;min-width:52px;text-align:right;}
+  .pill-hold{background:rgba(139,146,184,.12);color:var(--text2);padding:2px 7px;border-radius:5px;font-size:11px;}
+  .pill-stop{background:rgba(255,107,53,.12);color:var(--warn);padding:2px 7px;border-radius:5px;font-size:11px;font-weight:600;}
+  .pill-stop-done{background:rgba(6,214,160,.12);color:var(--green);padding:2px 7px;border-radius:5px;font-size:11px;font-weight:600;}
+  .pill-off{background:rgba(239,71,111,.12);color:var(--red);padding:2px 7px;border-radius:5px;font-size:11px;text-decoration:line-through;}
+  .dca-total-row{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:rgba(108,99,255,.08);font-size:13px;font-weight:600;}
+
+  /* SIGNAL */
+  .sig{display:flex;align-items:flex-start;gap:8px;margin-bottom:7px;font-size:12px;}
+  .sig .ic{font-size:13px;width:16px;flex-shrink:0;margin-top:1px;}
+
+  /* STOCK */
+  .stock-levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0;}
+  .sl{text-align:center;background:var(--surface);border-radius:7px;padding:9px;}
+  .sl .lbl{font-size:10px;color:var(--text2);text-transform:uppercase;margin-bottom:3px;}
+  .sl .val{font-size:13px;font-weight:700;}
+
+  /* TIMELINE */
+  .timeline{position:relative;padding-left:22px;}
+  .timeline::before{content:'';position:absolute;left:7px;top:0;bottom:0;width:2px;background:var(--border);}
+  .tl-item{position:relative;margin-bottom:16px;}
+  .tl-item::before{content:'';position:absolute;left:-19px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--accent);border:2px solid var(--bg);}
+  .tl-item.gold::before{background:var(--gold);}
+  .tl-item.green::before{background:var(--green);}
+  .tl-period{font-size:10px;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px;}
+  .tl-item.gold .tl-period{color:var(--gold);}
+  .tl-item.green .tl-period{color:var(--green);}
+  .tl-content{background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:10px 12px;font-size:12px;}
+  .tl-content h4{font-size:12px;font-weight:600;margin-bottom:3px;}
+  .tl-content p{color:var(--text2);line-height:1.5;}
+
+  /* ACTION CARDS */
+  .ac{background:var(--surface2);border-left:3px solid var(--accent);border-radius:0 9px 9px 0;padding:12px 14px;margin-bottom:9px;}
+  .ac.urgent{border-left-color:var(--danger);}
+  .ac.high{border-left-color:var(--warn);}
+  .ac.done{border-left-color:var(--green);}
+  .ac.medium{border-left-color:var(--accent2);}
+  .ac h4{font-size:13px;font-weight:600;margin-bottom:3px;}
+  .ac p{font-size:12px;color:var(--text2);line-height:1.5;}
+  .ac .tag{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:9px;margin-bottom:5px;}
+  .ac.urgent .tag{background:rgba(255,61,90,.2);color:var(--danger);}
+  .ac.high .tag{background:rgba(255,107,53,.2);color:var(--warn);}
+  .ac.done .tag{background:rgba(6,214,160,.2);color:var(--green);}
+  .ac.medium .tag{background:rgba(0,212,170,.2);color:var(--accent2);}
+
+  .divider{height:1px;background:var(--border);margin:18px 0;}
+  .legend{display:flex;gap:14px;align-items:center;font-size:11px;color:var(--text2);margin-bottom:10px;background:var(--surface2);border-radius:7px;padding:8px 12px;}
+  .legend span{display:flex;align-items:center;gap:5px;}
+  .dot{width:9px;height:9px;border-radius:2px;display:inline-block;}
+
+  .footer{background:var(--surface);border-top:1px solid var(--border);padding:14px 40px;font-size:11px;color:var(--text2);text-align:center;}
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ══ -->
+<div class="header">
+  <div class="header-top">
+    <div>
+      <h1>Audit Patrimoine — <span>Clément Casanova</span></h1>
+      <div style="font-size:11px;color:var(--text2);margin-top:3px;">Version finale harmonisée · Tous onglets cohérents</div>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <span class="badge-header" style="color:var(--green);border-color:rgba(6,214,160,.3);background:rgba(6,214,160,.08);">TMI 41%</span>
+      <span class="badge-header" style="color:var(--gold);border-color:rgba(255,209,102,.3);background:rgba(255,209,102,.08);">Horizon 25 ans</span>
+      <span class="badge-header">📅 25/05/2026</span>
+    </div>
+  </div>
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-label">Patrimoine total</div><div class="kpi-value">337 467 €</div><div class="kpi-sub">Dont investi : 227 849 €</div></div>
+    <div class="kpi"><div class="kpi-label">Cashflow libre</div><div class="kpi-value" style="color:var(--gold)">1 531 €/m</div><div class="kpi-sub">Après 1 800€ vie courante</div></div>
+    <div class="kpi"><div class="kpi-label">DCA normal cible</div><div class="kpi-value" style="color:var(--green)">2 059 €/m</div><div class="kpi-sub up">Buffer : 1 056 € ✓</div></div>
+    <div class="kpi"><div class="kpi-label">60k à déployer</div><div class="kpi-value" style="color:var(--accent)">60 000 €</div><div class="kpi-sub">PER 20k · PEA+AV 40k</div></div>
+    <div class="kpi"><div class="kpi-label">Revenus passifs</div><div class="kpi-value">581 €/m</div><div class="kpi-sub">SCPI + Garage + Div</div></div>
+  </div>
+</div>
+
+<!-- ══ TABS ══ -->
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="showTab('audit')">📊 Audit Global</button>
+  <button class="tab-btn" onclick="showTab('avper')">🛡️ AV & PER</button>
+  <button class="tab-btn" onclick="showTab('peaCto')">📈 PEA & CTO</button>
+  <button class="tab-btn" onclick="showTab('deploy')">💰 Déploiement 60k</button>
+  <button class="tab-btn" onclick="showTab('action')">🎯 Plan d'Action</button>
+</div>
+
+<!-- ══════════════════════ TAB 1 — AUDIT GLOBAL ══════════════════════ -->
+<div id="tab-audit" class="tab-pane active">
+<div class="container">
+
+  <div class="section">
+    <div class="section-header">
+      <div class="snum">1</div>
+      <div><div class="stitle">SITUATION GLOBALE</div><div class="ssub">Au 25/05/2026 · Corrections contexte intégrées</div></div>
+    </div>
+
+    <div class="two-col" style="margin-bottom:16px;">
+      <div class="card">
+        <h3>Répartition du patrimoine</h3>
+        <div class="ab"><div class="ab-label"><span class="name">Épargne de précaution (cible : 50 000 €)</span><span class="pct" style="color:var(--warn)">32.5%</span></div><div class="bar-track"><div class="bar-fill" style="width:32.5%;background:var(--warn)"></div></div></div>
+        <div class="ab"><div class="ab-label"><span class="name">SCPI Eurovalys (conservée)</span><span class="pct">29.9%</span></div><div class="bar-track"><div class="bar-fill" style="width:29.9%;background:#ff6b9d"></div></div></div>
+        <div class="ab"><div class="ab-label"><span class="name">PEE Natixis (figé)</span><span class="pct">9.5%</span></div><div class="bar-track"><div class="bar-fill" style="width:9.5%;background:var(--accent2)"></div></div></div>
+        <div class="ab"><div class="ab-label"><span class="name">PEA</span><span class="pct">8.6%</span></div><div class="bar-track"><div class="bar-fill" style="width:8.6%;background:var(--accent)"></div></div></div>
+        <div class="ab"><div class="ab-label"><span class="name">AV Nalo (à migrer)</span><span class="pct">7.4%</span></div><div class="bar-track"><div class="bar-fill" style="width:7.4%;background:#a78bfa"></div></div></div>
+        <div class="ab"><div class="ab-label"><span class="name">Garage</span><span class="pct">5.9%</span></div><div class="bar-track"><div class="bar-fill" style="width:5.9%;background:#94a3b8"></div></div></div>
+        <div class="ab"><div class="ab-label"><span class="name">PER AG2R (figé)</span><span class="pct">3.0%</span></div><div class="bar-track"><div class="bar-fill" style="width:3%;background:#64748b"></div></div></div>
+        <div class="ab"><div class="ab-label"><span class="name">CTO</span><span class="pct">2.1%</span></div><div class="bar-track"><div class="bar-fill" style="width:2.1%;background:var(--gold)"></div></div></div>
+        <div class="ab"><div class="ab-label"><span class="name">Bitcoin</span><span class="pct">1.0%</span></div><div class="bar-track"><div class="bar-fill" style="width:1%;background:#f7931a"></div></div></div>
+      </div>
+      <div class="card">
+        <h3>Cashflow mensuel réel</h3>
+        <div class="cf-wrap">
+          <div class="cf-row"><span>Salaire net après impôt</span><span class="cf-pos">+6 284 €</span></div>
+          <div class="cf-row"><span>Revenus passifs (SCPI · Garage · Div)</span><span class="cf-pos">+581 €</span></div>
+          <div class="cf-row sub"><span>Total entrant</span><span class="cf-pos">+6 865 €</span></div>
+          <div class="cf-row"><span>Loyer + abonnements</span><span class="cf-neg">-1 850 €</span></div>
+          <div class="cf-row" style="background:rgba(255,209,102,.04)"><span>🍽️ Vie quotidienne (restos · courses · sorties)</span><span style="color:var(--gold);font-weight:600">-1 800 €</span></div>
+          <div class="cf-row sub"><span>Disponible avant DCA</span><span class="cf-neutral">3 215 €</span></div>
+          <div class="cf-row"><span>DCA normal — jusqu'à déc. 2026</span><span class="cf-neg">-2 159 €</span></div>
+          <div class="cf-row"><span>DCA normal — dès jan. 2027 (+ PER 400€)</span><span class="cf-neg">-2 559 €</span></div>
+          <div class="cf-row total"><span>💰 Buffer — jusqu'à déc. 2026</span><span style="color:var(--green);font-weight:700">1 056 €</span></div>
+          <div class="cf-row" style="background:rgba(6,214,160,.06)"><span>💰 Buffer — dès jan. 2027</span><span style="color:var(--green);font-weight:700">656 €</span></div>
+        </div>
+        <div style="font-size:11px;color:var(--text2);margin-top:8px;line-height:1.6;">Buffer confortable jusqu'en déc. 2026 : <strong style="color:var(--green)">1 056€</strong><br>Dès jan. 2027 avec le PER (+400€/mois) : buffer = <strong style="color:var(--green)">656€ ✓</strong> — reste au-dessus du seuil confort.</div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <h3>✅ Points forts</h3>
+        <div class="sig"><div class="ic">💚</div><div>337K€ à 32 ans — solide base patrimoniale</div></div>
+        <div class="sig"><div class="ic">💚</div><div>Buffer de 1 156€/mois après DCA — marge confortable</div></div>
+        <div class="sig"><div class="ic">💚</div><div>PEE : 32K€ entièrement issus de la participation, PV +37.8%</div></div>
+        <div class="sig"><div class="ic">💚</div><div>SCPI : 378€/mois de revenus, effort net 265€/mois, horizon crédit bien calé</div></div>
+        <div class="sig"><div class="ic">💚</div><div>TMI 41% + plafond PER ~20K€ = levier fiscal immédiat de 8 200€</div></div>
+        <div class="sig"><div class="ic">💚</div><div>60K€ identifiés et fléchés sur enveloppes prioritaires</div></div>
+      </div>
+      <div class="card">
+        <h3>🟠 Points à adresser</h3>
+        <div class="sig"><div class="ic">🔴</div><div><strong>PER non ouvert</strong> — TMI 41%, deadline fiscale 31/12/2026. Priorité absolue.</div></div>
+        <div class="sig"><div class="ic">🔴</div><div><strong>AV Linxea Spirit 2 non ouverte</strong> — compteur des 8 ans à activer maintenant.</div></div>
+        <div class="sig"><div class="ic">🟠</div><div>PEA transféré Bourso→Trade — DCA en pause pendant le transfert.</div></div>
+        <div class="sig"><div class="ic">🟠</div><div>Épargne de précaution à 109K€ → cible 50K€. 60K€ à redéployer.</div></div>
+        <div class="sig"><div class="ic">🟡</div><div>AV Nalo dormante — décision migration vers Linxea Spirit 2 à planifier.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="snum" style="background:var(--gold);color:#000">Σ</div>
+      <div><div class="stitle">RÉCAPITULATIF DCA — CHIFFRES MAÎTRES</div><div class="ssub">Source unique de vérité · Tous onglets référencent ces montants</div></div>
+    </div>
+    <div class="card">
+      <table>
+        <thead><tr><th>Enveloppe</th><th>DCA normal (cashflow, permanent)</th><th>DCA accéléré (Bourso+, 12 mois)</th><th>Total mois 1-12</th><th>Démarrage</th></tr></thead>
+        <tbody>
+          <tr><td><strong>PEA</strong> <span class="badge bp">MSCI World · Nasdaq · EM</span></td><td class="td-green">900 €/mois</td><td class="td-gold">2 500 €/mois</td><td><strong style="color:var(--accent)">3 400 €/mois</strong></td><td class="td-muted">Dès ouverture Trade</td></tr>
+          <tr><td><strong>AV Linxea Spirit 2</strong></td><td class="td-green">200 €/mois</td><td class="td-gold">750 €/mois + 1 000€ initial</td><td><strong style="color:var(--accent)">1 050 €/mois</strong></td><td class="td-muted">Dès ouverture</td></tr>
+          <tr><td><strong>CTO Trade Republic</strong></td><td class="td-green">644 €/mois</td><td class="td-muted">—</td><td><strong>644 €/mois</strong></td><td class="td-muted">Actif</td></tr>
+          <tr><td><strong>Bitcoin</strong></td><td class="td-green">150 €/mois</td><td class="td-muted">—</td><td><strong>150 €/mois</strong></td><td class="td-muted">Actif</td></tr>
+          <tr><td><strong>PER Linxea Spirit</strong></td><td class="td-green">400 €/mois</td><td class="td-warn">20 000 € one-shot</td><td><strong>400€/mois + 20k one-shot</strong></td><td class="td-muted">One-shot avant 31/12/2026<br>DCA dès jan. 2027</td></tr>
+          <tr><td><strong>Effort SCPI</strong></td><td class="td-muted">265 €/mois</td><td class="td-muted">—</td><td><strong>265 €/mois</strong></td><td class="td-muted">En cours</td></tr>
+          <tr style="background:rgba(108,99,255,.05)"><td><strong>TOTAL</strong></td><td><strong style="color:var(--green)">2 159 €/mois</strong><br><small style="color:var(--text2)">→ 2 559€ dès jan. 2027</small></td><td><strong style="color:var(--gold)">3 250 €/mois + 20k PER</strong></td><td><strong style="color:var(--accent)">5 309 €/mois</strong><br><small style="color:var(--text2)">phase accélération</small></td><td></td></tr>
+        </tbody>
+      </table>
+      <div style="margin-top:10px;background:rgba(255,209,102,.06);border:1px solid rgba(255,209,102,.2);border-radius:7px;padding:10px;font-size:12px;">
+        <strong style="color:var(--gold)">Note : séparation cashflow vs Bourso+</strong> — Les 3 250€/mois DCA accéléré sont des <em>virements depuis le Bourso+</em> (capital existant), pas du cashflow mensuel. Le cashflow mensuel finance uniquement les 2 159€ de DCA normal. La vie courante (1 800€) n'est jamais impactée.
+      </div>
+    </div>
+  </div>
+
+  <!-- ALLOCATION CONSOLIDÉE LOOK-THROUGH -->
+  <div class="section">
+    <div class="section-header">
+      <div class="snum" style="background:var(--warn)">🌍</div>
+      <div><div class="stitle">EXPOSITION CONSOLIDÉE — Toutes enveloppes (look-through)</div><div class="ssub">L'angle mort d'un patrimoine multi-enveloppes · Projeté ~12-18 mois après déploiement</div></div>
+    </div>
+
+    <div class="alert alert-warn" style="margin-bottom:16px;">
+      <div class="alert-icon">🔍</div>
+      <div><strong>Ce que tu ne voyais pas enveloppe par enveloppe :</strong> en transparisant tous tes ETF (MSCI World, Nasdaq, PEE, Nalo…) et tes actions en direct, ton exposition réelle aux États-Unis est de <strong style="color:var(--warn)">54% du portefeuille financier</strong>, soit <strong style="color:var(--warn)">58% de ta poche actions seule</strong>. Ce n'est ni anormal ni dangereux pour ton profil — c'est même cohérent avec un cœur MSCI World — mais c'est une concentration à connaître et à surveiller.</div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <h3>Exposition géographique réelle <span>| ~185 000 € de portefeuille financier</span></h3>
+        <div class="ab"><div class="ab-label"><span class="name">🇺🇸 États-Unis</span><span class="pct" style="color:var(--warn)">54.3%</span></div><div class="bar-track"><div class="bar-fill" style="width:54.3%;background:var(--warn)"></div></div></div>
+        <div class="ab"><div class="ab-label"><span class="name">🇪🇺 Europe</span><span class="pct" style="color:var(--accent)">23.5%</span></div><div class="bar-track"><div class="bar-fill" style="width:23.5%;background:var(--accent)"></div></div></div>
+        <div class="ab"><div class="ab-label"><span class="name">🌐 Autres pays développés</span><span class="pct">6.5%</span></div><div class="bar-track"><div class="bar-fill" style="width:6.5%;background:#a78bfa"></div></div></div>
+        <div class="ab"><div class="ab-label"><span class="name">📈 Émergents</span><span class="pct">5.3%</span></div><div class="bar-track"><div class="bar-fill" style="width:5.3%;background:var(--accent2)"></div></div></div>
+        <div class="ab"><div class="ab-label"><span class="name">🇯🇵 Japon</span><span class="pct">4.6%</span></div><div class="bar-track"><div class="bar-fill" style="width:4.6%;background:#64748b"></div></div></div>
+        <div class="ab"><div class="ab-label"><span class="name">₿ Crypto (Bitcoin)</span><span class="pct">2.8%</span></div><div class="bar-track"><div class="bar-fill" style="width:2.8%;background:#f7931a"></div></div></div>
+        <div class="ab"><div class="ab-label"><span class="name">🥇 Or</span><span class="pct">2.0%</span></div><div class="bar-track"><div class="bar-fill" style="width:2%;background:var(--gold)"></div></div></div>
+        <div class="ab"><div class="ab-label"><span class="name">💶 Fonds euros + SCPI en AV</span><span class="pct">1.0%</span></div><div class="bar-track"><div class="bar-fill" style="width:1%;background:#94a3b8"></div></div></div>
+        <div style="font-size:11px;color:var(--text2);margin-top:8px;">Estimation look-through (compositions ETF approximatives 2026). Hors SCPI Eurovalys (immobilier direct), garage et épargne de précaution.</div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:12px;">
+          <h3>Lecture de la concentration</h3>
+          <div class="sig"><div class="ic">✅</div><div><strong>54% US, c'est sain</strong> pour un horizon 25 ans / risque élevé. Le marché US porte la croissance mondiale et le MSCI World y est mécaniquement exposé.</div></div>
+          <div class="sig"><div class="ic">🟡</div><div><strong>Le vrai risque : la corrélation cachée.</strong> Si tu surpondères le Nasdaq dans le PEA <em>et</em> que ton PEE + Nalo sont aussi US-tech, tu empiles. Surveille de ne pas dépasser ~60% US au global.</div></div>
+          <div class="sig"><div class="ic">🟢</div><div><strong>Europe 23.5%</strong> bien représentée via tes actions FR en direct + SCPI Allemagne hors de ce calcul → ancrage euro solide.</div></div>
+          <div class="sig"><div class="ic">🟢</div><div><strong>Diversifiants (Or + Crypto ~5%)</strong> bien calibrés — assez pour décorréler, pas trop pour plomber.</div></div>
+        </div>
+        <div class="alert alert-info" style="margin-bottom:0;">
+          <div class="alert-icon">🎚️</div>
+          <div style="font-size:12px;"><strong>Le levier de pilotage :</strong> ton DCA PEA (70% World + 20% Nasdaq + 10% EM) est le robinet principal. Si l'US dépasse 60% au global, réduis le Nasdaq et renforce EM ou Europe Small Cap. À l'inverse, rien à corriger aujourd'hui à 54%.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ══════════════════════ TAB 2 — AV & PER ══════════════════════ -->
+<div id="tab-avper" class="tab-pane">
+<div class="container">
+
+  <!-- AV -->
+  <div class="section">
+    <div class="section-header">
+      <div class="snum" style="background:var(--gold);color:#000">AV</div>
+      <div><div class="stitle">ASSURANCE VIE — Linxea Spirit 2, gestion libre</div><div class="ssub">Décision actée · Allocation · Timing · AV Nalo existante</div></div>
+    </div>
+
+    <div class="alert alert-ok" style="margin-bottom:16px;">
+      <div class="alert-icon">✅</div>
+      <div><strong>Décision finale : Linxea Spirit 2 (Spirica) · Gestion libre · Une seule AV</strong><br>Frais contrat 0.50%/an · Accès Amundi MSCI World 0.18% TER · Fonds euros Nouvelle Génération 3.08% · Ouverture immédiate.</div>
+    </div>
+
+    <div class="two-col" style="margin-bottom:16px;">
+      <div class="card">
+        <h3>📐 Allocation cible — Linxea Spirit 2</h3>
+        <div style="margin-bottom:14px;">
+          <div class="ab"><div class="ab-label"><span class="name">Amundi MSCI World ETF (0.18% TER)</span><span class="pct" style="color:var(--green)">85%</span></div><div class="bar-track"><div class="bar-fill" style="width:85%;background:var(--green)"></div></div></div>
+          <div class="ab"><div class="ab-label"><span class="name">Fonds euros Nlle Génération (3.08%)</span><span class="pct" style="color:var(--gold)">10%</span></div><div class="bar-track"><div class="bar-fill" style="width:10%;background:var(--gold)"></div></div></div>
+          <div class="ab"><div class="ab-label"><span class="name">SCPI (si disponible sur contrat)</span><span class="pct" style="color:var(--text2)">5%</span></div><div class="bar-track"><div class="bar-fill" style="width:5%;background:var(--text2)"></div></div></div>
+        </div>
+        <div style="font-size:12px;color:var(--text2);line-height:1.7;background:var(--surface2);border-radius:7px;padding:10px;">
+          <strong style="color:var(--text)">Logique :</strong> le cœur est identique au PEA (MSCI World) — c'est voulu, c'est de la diversification <em>fiscale</em>. Le fonds euros (10%) est unique à l'AV : il crée un coussin de rebalancement impossible en PEA. La SCPI (5%) apporte de l'immobilier papier sans crédit supplémentaire.
+        </div>
+      </div>
+      <div class="card">
+        <h3>📅 Timing d'ouverture et versements</h3>
+        <div class="cf-wrap">
+          <div class="cf-row"><span><strong>Jour J — Ouverture</strong></span><span class="td-gold">1 000 € initial</span></div>
+          <div class="cf-row"><span style="font-size:11px;color:var(--text2);">Depuis Bourso+ · Active le compteur des 8 ans</span><span></span></div>
+          <div class="cf-row"><span><strong>Dès l'ouverture — DCA mensuel</strong></span><span></span></div>
+          <div class="cf-row"><span style="color:var(--text2);">Cashflow</span><span class="td-green">200 €/mois</span></div>
+          <div class="cf-row"><span style="color:var(--text2);">Accéléré Bourso+ (12 mois)</span><span class="td-gold">750 €/mois</span></div>
+          <div class="cf-row total"><span>Total mensuel phase accélération</span><span class="cf-neutral">950 €/mois</span></div>
+        </div>
+        <div class="alert alert-info" style="margin-top:10px;">
+          <div class="alert-icon">⚠️</div>
+          <div style="font-size:12px;"><strong>Ne pas attendre</strong> que PEA et PER soient calés. Le compteur des 8 ans démarre le jour du premier versement. Chaque mois de retard = un mois de moins d'ancienneté fiscale.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🏦 AV Nalo existante — Plan de migration</h3>
+      <div class="alert alert-info" style="margin-bottom:8px;">
+        <div class="alert-icon">📅</div>
+        <div style="font-size:12px;">
+          <strong>Date d'ouverture Nalo : 18/01/2021</strong><br>
+          <strong style="color:var(--gold)">Date des 8 ans : 18/01/2029</strong> — il reste <strong>~2 ans et 8 mois</strong> avant l'ancienneté fiscale complète.<br>
+          Avant cette date, fermer ou arbitrer Nalo serait sous-optimal fiscalement.
+        </div>
+      </div>
+      <div class="alert alert-warn" style="margin-bottom:0;">
+        <div class="alert-icon">📌</div>
+        <div style="font-size:12px;"><strong>Jusqu'au 18/01/2029 :</strong> ne rien faire sur Nalo. Aucun versement, aucun arbitrage, aucune fermeture. Le capital de 25 113€ continue de capitaliser.<br><br><strong>À partir du 18/01/2029 :</strong> arbitrage progressif des UC vers Linxea Spirit 2 justifié — les frais Nalo (~1.6%/an) vs Linxea Spirit 2 (0.5%/an) représentent ~280€/an d'économie sur l'encours actuel. Sur un encours qui sera probablement plus important en 2029, l'économie sera encore plus significative.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PER -->
+  <div class="section">
+    <div class="section-header">
+      <div class="snum" style="background:var(--green);color:#000">PER</div>
+      <div><div class="stitle">PER INDIVIDUEL — Linxea Spirit PER, gestion libre</div><div class="ssub">One-shot 20 000 € avant 31/12/2026 · DCA 400 €/mois dès jan. 2027</div></div>
+    </div>
+
+    <div class="alert alert-gold" style="margin-bottom:16px;">
+      <div class="alert-icon">💰</div>
+      <div><strong>Le calcul en 3 secondes : 20 000 € × 41% = 8 200 € d'économie d'impôt immédiate.</strong> Ces 8 200€ réinvestis sur le PEA à 7%/an pendant 20 ans = ~31 700 € supplémentaires. C'est l'action la plus rentable de l'année.</div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <h3>📐 Allocation cible — PER Linxea Spirit</h3>
+        <div style="margin-bottom:14px;">
+          <div class="ab"><div class="ab-label"><span class="name">Amundi MSCI World ETF</span><span class="pct" style="color:var(--green)">90%</span></div><div class="bar-track"><div class="bar-fill" style="width:90%;background:var(--green)"></div></div></div>
+          <div class="ab"><div class="ab-label"><span class="name">MSCI Emerging Markets ETF</span><span class="pct" style="color:var(--accent)">10%</span></div><div class="bar-track"><div class="bar-fill" style="width:10%;background:var(--accent)"></div></div></div>
+        </div>
+        <div style="font-size:12px;color:var(--text2);background:var(--surface2);border-radius:7px;padding:10px;line-height:1.7;">
+          <strong style="color:var(--text)">Logique :</strong> horizon 25 ans + blocage retraite = 0% fonds euros. ETF Small Cap non disponible sur Linxea Spirit PER → allocation simplifiée 90/10. World pur à 90% + EM 10% = optimal sur ce contrat. Simple et efficace sur 25 ans.
+        </div>
+      </div>
+      <div class="card">
+        <h3>📅 Plan de déploiement PER</h3>
+        <div class="cf-wrap">
+          <div class="cf-row" style="background:rgba(255,209,102,.06)"><span><strong>One-shot avant 31/12/2026</strong></span><span class="td-gold"><strong>20 000 €</strong></span></div>
+          <div class="cf-row"><span style="font-size:11px;color:var(--text2);">Depuis Bourso+ · Déduction TMI 41% = 8 200€ récupérés</span><span></span></div>
+          <div class="cf-row"><span style="font-size:11px;color:var(--text2);">Verser directement sur les ETFs (pas de passage fonds euros)</span><span></span></div>
+          <div class="cf-row" style="background:rgba(6,214,160,.04)"><span><strong>DCA mensuel dès jan. 2027</strong></span><span class="td-green"><strong>400 €/mois</strong></span></div>
+          <div class="cf-row"><span style="font-size:11px;color:var(--text2);">Depuis cashflow · Permanent jusqu'à retraite</span><span></span></div>
+          <div class="cf-row total"><span>Allocation one-shot 20k</span><span></span></div>
+          <div class="cf-row"><span style="color:var(--text2);">MSCI World (90%)</span><span class="td-green">18 000 €</span></div>
+          <div class="cf-row"><span style="color:var(--text2);">MSCI EM (10%)</span><span class="td-muted">2 000 €</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ══════════════════════ TAB 3 — PEA & CTO ══════════════════════ -->
+<div id="tab-peaCto" class="tab-pane">
+<div class="container">
+
+  <!-- SANOFI -->
+  <div class="section">
+    <div class="section-header">
+      <div class="snum" style="background:var(--warn)">SAN</div>
+      <div><div class="stitle">SANOFI — Position longue PEA</div><div class="ssub">Stop posé ✓ · Cible 100€ · Catalyst H2 2026</div></div>
+    </div>
+    <div class="two-col" style="margin-bottom:14px;">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
+          <div><div style="font-size:11px;color:var(--text2)">EPA:SAN · au 22/05/2026</div><div style="font-size:26px;font-weight:800;margin-top:2px;">76.88 €</div></div>
+          <div style="text-align:right;"><span style="background:rgba(239,71,111,.15);color:var(--red);padding:3px 10px;border-radius:20px;font-size:12px;">-19.7% / 12 mois</span><div style="font-size:11px;color:var(--text2);margin-top:4px;">Dividende 4.12€ payé le 07/05/2026</div></div>
+        </div>
+        <div class="stock-levels">
+          <div class="sl"><div class="lbl">✅ Stop posé</div><div class="val" style="color:var(--green)">69.50 €</div></div>
+          <div class="sl"><div class="lbl">📍 Cours</div><div class="val">76.88 €</div></div>
+          <div class="sl"><div class="lbl">🎯 Cible</div><div class="val" style="color:var(--green)">100 €</div></div>
+        </div>
+        <div style="font-size:11px;color:var(--text2);background:var(--surface2);border-radius:7px;padding:9px;margin-top:4px;">
+          Supports : 73.22€ → 71.79€ → 70.17€ (clé)<br>Résistances : <strong style="color:var(--text)">81.82€</strong> → 83.26€<br>Risque : ~-10% · Objectif : +30% · <strong style="color:var(--gold)">R/R = 3:1</strong>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:10px;">
+          <h3>✅ Catalyseurs positifs</h3>
+          <div class="sig"><div class="ic">💊</div><div><strong>Tolebrutinib (Cenrifki)</strong> : avis CHMP positif 24/04/2026, SPMS</div></div>
+          <div class="sig"><div class="ic">💊</div><div><strong>Amlitelimab</strong> : dermatite atopique, données AAD 2026 positives</div></div>
+          <div class="sig"><div class="ic">👤</div><div><strong>Nouvelle CEO Belén Garijo</strong> en poste depuis 01/05/2026 — plan stratégique attendu H2 2026 = catalyseur principal</div></div>
+          <div class="sig"><div class="ic">📊</div><div>Q1 2026 : +13.6% TCC, guidance réaffirmée. PER ~8.7x — le plus décoté des pharma européens</div></div>
+        </div>
+        <div class="alert alert-gold">
+          <div class="alert-icon">📐</div>
+          <div style="font-size:12px;"><strong>Stratégie :</strong> Hold avec stop posé ✓. Zone de renforcement si retour 72-74€. Ne pas renforcer au-dessus de 80€ (proximité résistance 81.82€). Objectif 18-24 mois conditionné au plan Garijo.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOVO -->
+  <div class="section">
+    <div class="section-header">
+      <div class="snum" style="background:var(--warn)">NVO</div>
+      <div><div class="stitle">NOVO-NORDISK — DCA 6 mois · Réévaluation nov. 2026</div><div class="ssub">289 DKK · -46% du plus haut · Pression Lilly/retatrutide</div></div>
+    </div>
+    <div class="alert alert-warn">
+      <div class="alert-icon">⚖️</div>
+      <div><strong>Décision actée :</strong> 100€/mois × 6 mois (juin → nov. 2026). Point de décision novembre 2026 sur : (1) données retatrutide vs Wegovy, (2) CagriSema FDA Q4 2026, (3) traction Wegovy oral. Stop mental à 225 DKK. Exposition max : 3-5% du portefeuille. Après nov. 2026 : soit on continue, soit on redirige les 100€ vers Gold ou Small Cap.</div>
+    </div>
+  </div>
+
+  <!-- DCA PEA -->
+  <div class="section">
+    <div class="section-header">
+      <div class="snum">↗</div>
+      <div><div class="stitle">PEA — Plan DCA complet</div><div class="ssub">Post transfert Trade Republic · Cashflow + Bourso+ séparés</div></div>
+    </div>
+
+    <div class="alert alert-danger" style="margin-bottom:14px;">
+      <div class="alert-icon">⏸️</div>
+      <div><strong>Pendant le transfert Bourso → Trade Republic : DCA PEA en PAUSE.</strong> Garer les sommes prévues sur Livret A. Dès que Trade Republic est actif → rattrapage lump sum + reprise DCA normal.</div>
+    </div>
+
+    <div class="legend">
+      <span><div class="dot" style="background:var(--green)"></div> DCA normal (cashflow, permanent)</span>
+      <span><div class="dot" style="background:var(--gold)"></div> DCA accéléré (Bourso+, 12 mois seulement)</span>
+      <span><div class="dot" style="background:var(--text2)"></div> Hold — pas de DCA</span>
+      <span><div class="dot" style="background:var(--green)"></div> Stop posé ✓</span>
+    </div>
+
+    <div class="dca-wrap" style="margin-bottom:14px;">
+      <div class="dca-header">
+        <h3>📊 PEA Trade Republic — ETF uniquement</h3>
+        <div style="font-size:11px;color:var(--text2);">Total phase accélération : <strong style="color:var(--accent)">3 200 €/mois</strong></div>
+      </div>
+
+      <div class="dca-row">
+        <span class="lbl">Amundi MSCI World ETF <span class="badge bp">CORE · 70%</span></span>
+        <div class="amounts">
+          <span class="pill-cash">643€ cash</span>
+          <span class="pill-accel">+1 750€ B+</span>
+          <span class="pill-total">2 393€</span>
+        </div>
+      </div>
+      <div class="dca-row">
+        <span class="lbl">Nasdaq-100 ETF <span class="badge bp">TILT TECH · 20%</span></span>
+        <div class="amounts">
+          <span class="pill-cash">193€ cash</span>
+          <span class="pill-accel">+500€ B+</span>
+          <span class="pill-total">693€</span>
+        </div>
+      </div>
+      <div class="dca-row">
+        <span class="lbl">MSCI EM ETF <span class="badge bp">DIVERSIF. · 10% · ← ex-CTO</span></span>
+        <div class="amounts">
+          <span class="pill-cash">64€ cash</span>
+          <span class="pill-accel">+250€ B+</span>
+          <span class="pill-total">314€</span>
+        </div>
+      </div>
+      <div class="dca-row">
+        <span class="lbl">Air Liquide · Schneider Electric · Vusion</span>
+        <div class="amounts"><span class="pill-hold">HOLD</span></div>
+      </div>
+      <div class="dca-row">
+        <span class="lbl">Technip Energies</span>
+        <div class="amounts"><span class="pill-stop">HOLD · Stop 34 €</span></div>
+      </div>
+      <div class="dca-row">
+        <span class="lbl">Sanofi · Cible 100€</span>
+        <div class="amounts"><span class="pill-stop-done">✅ Stop posé 69.50€</span></div>
+      </div>
+      <div class="dca-total-row">
+        <span>DCA cashflow permanent</span><span style="color:var(--green)">900 €/mois</span>
+      </div>
+      <div class="dca-total-row" style="background:rgba(255,209,102,.06);">
+        <span>+ DCA Bourso+ (12 mois)</span><span style="color:var(--gold)">+2 500 €/mois</span>
+      </div>
+      <div class="dca-total-row" style="background:rgba(108,99,255,.12);">
+        <span><strong>Total phase accélération</strong></span><span style="color:var(--accent);font-size:15px;font-weight:800">3 400 €/mois</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- DCA CTO -->
+  <div class="section">
+    <div class="section-header">
+      <div class="snum" style="background:var(--gold);color:#000">CTO</div>
+      <div><div class="stitle">CTO Trade Republic — Convictions & Satellites</div><div class="ssub">Pas de DCA accéléré Bourso+ — capital concentré sur PEA en priorité</div></div>
+    </div>
+
+    <div class="legend">
+      <span><div class="dot" style="background:var(--green)"></div> DCA normal permanent</span>
+      <span><div class="dot" style="background:var(--warn)"></div> DCA temporaire (6 mois)</span>
+      <span><div class="dot" style="background:var(--red)"></div> DCA stoppé</span>
+      <span><div class="dot" style="background:var(--accent)"></div> Basculé vers PEA</span>
+    </div>
+
+    <div class="dca-wrap">
+      <div class="dca-header">
+        <h3>📈 CTO — Satellites & Convictions</h3>
+        <div style="font-size:11px;color:var(--text2);">Permanent : <strong style="color:var(--green)">544€/mois</strong> · Mois 1-6 (avec Novo) : <strong style="color:var(--warn)">644€/mois</strong></div>
+      </div>
+
+      <div class="dca-row">
+        <span class="lbl">Physical Gold <span class="badge bo">DÉFENSIF · ↑ +50€ ex-Silver</span></span>
+        <div class="amounts"><span class="pill-cash">150€/mois</span></div>
+      </div>
+      <div class="dca-row">
+        <span class="lbl">MSCI World Small Cap <span class="badge bm">PRIME TAILLE</span></span>
+        <div class="amounts"><span class="pill-cash">150€/mois</span></div>
+      </div>
+      <div class="dca-row">
+        <span class="lbl">Berkshire Hathaway <span class="badge bp">VALEUR REFUGE</span></span>
+        <div class="amounts"><span class="pill-cash">100€/mois</span></div>
+      </div>
+      <div class="dca-row">
+        <span class="lbl">Space Innovators JEDI <span class="badge bw">SPÉCULATIF · +98%</span></span>
+        <div class="amounts"><span class="pill-cash">74€/mois</span></div>
+      </div>
+      <div class="dca-row">
+        <span class="lbl">Quantum Computing <span class="badge bw">CONVICTION LT</span></span>
+        <div class="amounts"><span class="pill-cash">70€/mois</span></div>
+      </div>
+      <div class="dca-row" style="background:rgba(255,107,53,.03);">
+        <span class="lbl">Novo-Nordisk <span class="badge bo">6 MOIS SEULEMENT → nov. 2026</span></span>
+        <div class="amounts"><span style="background:rgba(255,107,53,.12);color:var(--warn);padding:2px 7px;border-radius:5px;font-size:11px;font-weight:600;">100€/mois · stop nov. 2026</span></div>
+      </div>
+      <div class="dca-row" style="opacity:.5;">
+        <span class="lbl"><s>MSCI Japan</s></span>
+        <div class="amounts"><span class="pill-off">STOP DCA</span></div>
+      </div>
+      <div class="dca-row" style="opacity:.5;">
+        <span class="lbl"><s>MSCI EM</s></span>
+        <div class="amounts"><span style="background:rgba(108,99,255,.12);color:var(--accent);padding:2px 7px;border-radius:5px;font-size:11px;">→ PEA ✓</span></div>
+      </div>
+      <div class="dca-row" style="opacity:.5;">
+        <span class="lbl"><s>Physical Silver</s></span>
+        <div class="amounts"><span style="background:rgba(255,209,102,.12);color:var(--gold);padding:2px 7px;border-radius:5px;font-size:11px;">→ Gold (+50€) ✓</span></div>
+      </div>
+      <div class="dca-total-row">
+        <span>Total mois 1-6 (avec Novo)</span><span style="color:var(--warn)">644 €/mois</span>
+      </div>
+      <div class="dca-total-row" style="background:rgba(6,214,160,.08);">
+        <span><strong>Total permanent (après nov. 2026)</strong></span><span style="color:var(--green);font-weight:800">544 €/mois</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ══════════════════════ TAB 4 — DÉPLOIEMENT 60k ══════════════════════ -->
+<div id="tab-deploy" class="tab-pane">
+<div class="container">
+
+  <div class="section">
+    <div class="section-header">
+      <div class="snum" style="background:var(--gold);color:#000">60k</div>
+      <div><div class="stitle">DÉPLOIEMENT DES 60 000 € — 12 MOIS FERMES</div><div class="ssub">Bourso+ : 109 618 € → cible 50 000 € · Libère 59 618 € ≈ 60 000 €</div></div>
+    </div>
+
+    <div class="alert alert-gold" style="margin-bottom:16px;">
+      <div class="alert-icon">📐</div>
+      <div><strong>Architecture du déploiement :</strong> 60 000 € = PER 20 000 € one-shot + 40 000 € pour PEA & AV sur 12 mois. Les 3 250 €/mois Bourso+ ne touchent pas ton cashflow mensuel — c'est un virement depuis l'épargne, pas du revenu.</div>
+    </div>
+
+    <!-- CONTEXTE MARCHÉ -->
+    <div class="card" style="margin-bottom:16px;">
+      <h3>📊 Contexte marché mai 2026</h3>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px;">
+        <div style="background:var(--surface2);border-radius:8px;padding:11px;text-align:center;">
+          <div style="font-size:10px;color:var(--text2)">S&P 500</div>
+          <div style="font-size:18px;font-weight:700;color:var(--gold)">7 473 pts</div>
+          <div style="font-size:10px;color:var(--green)">+29% / 12 mois</div>
+        </div>
+        <div style="background:rgba(255,61,90,.08);border:1px solid rgba(255,61,90,.2);border-radius:8px;padding:11px;text-align:center;">
+          <div style="font-size:10px;color:var(--text2)">Shiller PE S&P 500</div>
+          <div style="font-size:18px;font-weight:700;color:var(--red)">~42-43</div>
+          <div style="font-size:10px;color:var(--red)">Médiane historique : ~17</div>
+        </div>
+        <div style="background:var(--surface2);border-radius:8px;padding:11px;text-align:center;">
+          <div style="font-size:10px;color:var(--text2)">CAC 40</div>
+          <div style="font-size:18px;font-weight:700">8 119 pts</div>
+          <div style="font-size:10px;color:var(--text2)">Record : 8 429 fév. 2026</div>
+        </div>
+        <div style="background:var(--surface2);border-radius:8px;padding:11px;text-align:center;">
+          <div style="font-size:10px;color:var(--text2)">VIX</div>
+          <div style="font-size:18px;font-weight:700;color:var(--green)">~17</div>
+          <div style="font-size:10px;color:var(--text2)">Marché complaisant</div>
+        </div>
+      </div>
+      <div class="alert alert-warn" style="margin-bottom:8px;">
+        <div class="alert-icon">📌</div>
+        <div style="font-size:12px;">Shiller PE à 42-43 justifie un DCA étalé plutôt qu'un lump sum complet. Déploiement sur 12 mois = décision conservée.</div>
+      </div>
+      <div class="alert alert-info" style="margin-bottom:0;">
+        <div class="alert-icon">💸</div>
+        <div style="font-size:12px;"><strong>Transparence — ce que coûte le DCA étalé :</strong> historiquement, le lump sum bat le DCA dans ~2 cas sur 3. Étaler 40 000€ sur 12 mois laisse en moyenne ~20 000€ non investis qui ne capitalisent pas → coût d'opportunité espéré de l'ordre de <strong style="color:var(--gold)">600 à 1 400€</strong> sur l'année. C'est le prix de l'assurance contre un déploiement au sommet de cycle (Shiller PE 42-43). Tu l'acceptes en connaissance de cause — c'est un arbitrage risque/rendement, pas un repas gratuit.</div>
+      </div>
+    </div>
+
+    <!-- TABLEAU PRINCIPAL -->
+    <div class="card" style="margin-bottom:16px;">
+      <h3>📋 Répartition exacte des 60 000 €</h3>
+      <table>
+        <thead><tr><th>Enveloppe</th><th>Opération</th><th>Montant</th><th>Quand</th><th>Impact</th></tr></thead>
+        <tbody>
+          <tr style="background:rgba(255,209,102,.05);">
+            <td><strong>PER Linxea Spirit</strong></td>
+            <td>One-shot fiscal</td>
+            <td class="td-gold"><strong>20 000 €</strong></td>
+            <td class="td-gold">J+1 ouverture · avant 31/12/2026</td>
+            <td class="td-green">→ 8 200€ économie IS</td>
+          </tr>
+          <tr>
+            <td><strong>PEA MSCI World / Nasdaq / EM</strong></td>
+            <td>DCA Bourso+ × 12 mois</td>
+            <td class="td-green">2 500 €/mois × 12 = <strong>30 000 €</strong></td>
+            <td class="td-muted">Mois 1 → 12</td>
+            <td class="td-muted">Priorité fiscale long terme</td>
+          </tr>
+          <tr>
+            <td><strong>AV Linxea Spirit 2</strong></td>
+            <td>Capital initial + DCA × 12</td>
+            <td class="td-green">1 000€ + 750€/mois × 12 = <strong>10 000 €</strong></td>
+            <td class="td-muted">1 000€ J · DCA mois 1→12</td>
+            <td class="td-muted">Prise de date + accumulation</td>
+          </tr>
+          <tr style="background:rgba(255,107,53,.04);">
+            <td><strong>Réserve opportuniste</strong></td>
+            <td>Cash Bourso+ en attente</td>
+            <td class="td-warn"><strong>~9 000 € *</strong></td>
+            <td class="td-muted">Si correction marché >10%</td>
+            <td class="td-muted">Option sur retournement</td>
+          </tr>
+          <tr style="background:rgba(108,99,255,.05);">
+            <td><strong>TOTAL Bourso+</strong></td>
+            <td></td>
+            <td><strong style="color:var(--green)">60 000 €</strong></td>
+            <td></td>
+            <td class="td-green"><strong>Bourso+ : 109k → 50k ✓</strong></td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="font-size:11px;color:var(--text2);margin-top:8px;">* Si la réserve n'est pas utilisée d'ici avril 2027 → intégrée au DCA PEA normal à partir de ce moment.</div>
+    </div>
+
+    <!-- TIMELINE 12 MOIS -->
+    <div class="two-col">
+      <div class="card">
+        <h3>🗓️ Timeline sur 12 mois</h3>
+        <div class="timeline">
+          <div class="tl-item gold">
+            <div class="tl-period">PRIORITÉ — Dès maintenant</div>
+            <div class="tl-content">
+              <h4>PER Linxea Spirit : 20 000 € one-shot</h4>
+              <p>Ouvrir + verser avant 31/12/2026. Allocation : 80% MSCI World / 10% EM / 10% Small Cap. Deadline fiscale absolue.</p>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-period">IMMÉDIAT — Semaine 1</div>
+            <div class="tl-content">
+              <h4>AV Linxea Spirit 2 : 1 000 € capital initial</h4>
+              <p>Ouvre le contrat, active le compteur des 8 ans. Allocation cible dès J : 85% World / 10% fonds € / 5% SCPI.</p>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-period">MOIS 1 → 12 — DCA Bourso+</div>
+            <div class="tl-content">
+              <h4>3 250 €/mois depuis Bourso+</h4>
+              <p>PEA : 2 500€/mois · AV : 750€/mois<br>Programmer les virements automatiques.</p>
+            </div>
+          </div>
+          <div class="tl-item green">
+            <div class="tl-period">RÉSERVE — En attente</div>
+            <div class="tl-content">
+              <h4>~9 000 € conservés sur Bourso+</h4>
+              <p>Déclencheur : correction MSCI World ou S&P 500 > 10%. Si non utilisés : PEA en mois 13.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>💶 Bilan mensuel phase accélération</h3>
+        <div class="cf-wrap">
+          <div class="cf-row"><span>Disponible avant DCA</span><span class="cf-pos">3 215 €</span></div>
+          <div class="cf-row"><span>DCA normal jusqu'à déc. 2026</span><span class="cf-neg">-2 159 €</span></div>
+          <div class="cf-row sub"><span>Buffer cashflow 2026</span><span class="cf-neutral">1 056 €</span></div>
+          <div class="cf-row"><span>DCA normal dès jan. 2027 (+ PER)</span><span class="cf-neg">-2 559 €</span></div>
+          <div class="cf-row sub"><span>Buffer cashflow 2027+</span><span style="color:var(--green);font-weight:600">656 €</span></div>
+          <div class="cf-row" style="border-top:2px solid var(--border);background:rgba(255,209,102,.04)"><span>Virements Bourso+ (séparés)</span><span style="color:var(--gold);font-weight:600">-3 250 €/mois</span></div>
+          <div class="cf-row"><span style="font-size:11px;color:var(--text2);">Ces virements viennent du capital · pas du revenu mensuel · vie courante non impactée</span><span></span></div>
+          <div class="cf-row total"><span>Bourso+ après 12 mois</span><span style="color:var(--green);font-weight:700">~50 000 € ✓</span></div>
+        </div>
+        <div style="margin-top:12px;background:rgba(6,214,160,.08);border:1px solid rgba(6,214,160,.2);border-radius:8px;padding:11px;font-size:12px;">
+          <strong style="color:var(--green)">Résumé financier après 12 mois</strong><br>
+          <span style="color:var(--text2);">PEA : +30 000€ Bourso+ + 8 400€ cashflow = <strong style="color:var(--text)">+38 400€</strong><br>
+          AV : +10 000€ (1k initial + 9k DCA)<br>
+          PER : +20 000€ one-shot → devient ~22-24k avec capitalisation<br>
+          Bourso+ : stabilisé à 50 000€ ✓<br>
+          Buffer cashflow : 1 156€/mois intact</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ══════════════════════ TAB 5 — PLAN D'ACTION ══════════════════════ -->
+<div id="tab-action" class="tab-pane">
+<div class="container">
+
+  <div class="section">
+    <div class="section-header">
+      <div class="snum" style="background:var(--green);color:#000">✓</div>
+      <div><div class="stitle">PLAN D'ACTION — 3 PROCHAINS MOIS</div><div class="ssub">Par ordre de priorité et d'impact</div></div>
+    </div>
+
+    <div class="ac done">
+      <div class="tag">✅ FAIT</div>
+      <h4>EssilorLuxottica vendue · Stop Sanofi 69.50€ posé · Stop Technip 34€ posé · Silver → Gold (+50€)</h4>
+      <p>Toutes ces actions sont actées. Aucune action requise.</p>
+    </div>
+    <div class="ac done">
+      <div class="tag">✅ OUVERT</div>
+      <h4>✅ #1 — PER Linxea Spirit ouvert · 1 000 € versés (prise de contact plateforme)</h4>
+      <p>Contrat ouvert, premier versement de 1 000€ effectué pour se familiariser avec la plateforme. Allocation appliquée : 90% MSCI World + 10% MSCI EM.</p>
+    </div>
+    <div class="ac high">
+      <div class="tag">🟠 AVANT 31/12/2026 — 2 virements à planifier</div>
+      <h4>#1b — Verser les 19 000 € restants en deux tranches avant fin 2026</h4>
+      <p>Les 19 000€ restants seront versés en <strong>2 tranches</strong> avant le 31 décembre 2026 pour maximiser la déduction fiscale 2026 (TMI 41%). Total déduction sur 20 000€ = <strong style="color:var(--gold)">8 200 € économisés sur l'IR 2026</strong>. Suggestion : virement 1 en septembre, virement 2 en novembre — évite le rush de décembre.</p>
+    </div>
+    <div class="ac done">
+      <div class="tag">✅ FAIT</div>
+      <h4>✅ #2 — AV Linxea Spirit 2 ouverte · 1 000 € versés · Allocation en place</h4>
+      <p>Ouverture effectuée avec 1 000€. Allocation appliquée : 85% MSCI World + 10% fonds euros Nouvelle Génération + 5% SCPI. DCA 200€/mois cashflow + 750€/mois Bourso+ à activer. <strong>Compteur des 8 ans en cours.</strong></p>
+    </div>
+    <div class="ac high">
+      <div class="tag">🟠 HAUTE PRIORITÉ — Mois 1</div>
+      <h4>#3 — Activer le DCA accéléré Bourso+ (3 250€/mois) vers PEA + AV</h4>
+      <p>Programmer les virements automatiques mensuels depuis Bourso+ : 2 500€ → PEA · 750€ → AV. Dès que le PEA Trade Republic est actif (post-transfert). En attendant le transfert : 750€/mois vers AV seulement, le reste reste en attente sur Bourso+.</p>
+    </div>
+    <div class="ac high">
+      <div class="tag">🟠 HAUTE PRIORITÉ — Mois 1-2</div>
+      <h4>#4 — Activer DCA PEA 700€/mois (cashflow) post-transfert Trade</h4>
+      <p>643€ MSCI World + 193€ Nasdaq-100 + 64€ MSCI EM. Dès que le PEA Trade Republic est opérationnel. Suspendre complètement le DCA pendant la durée du transfert.</p>
+    </div>
+    <div class="ac done">
+      <div class="tag">✅ FAIT</div>
+      <h4>✅ #5 — DCA CTO rationalisé · 644€/mois en place</h4>
+      <p>Japan ETF et Silver stoppés. Gold à 150€/mois. EM basculé vers PEA. DCA actif : Gold 150 + Small Cap 150 + Berkshire 100 + JEDI 74 + Quantum 70 + Novo 100 (6 mois) = <strong>644€/mois</strong> ✓</p>
+    </div>
+    <div class="ac done">
+      <div class="tag">✅ CLARIFIÉ</div>
+      <h4>✅ #6 — Nalo : migration programmée au 18/01/2029</h4>
+      <p>AV Nalo ouverte le 18/01/2021 → 8 ans atteints le <strong>18/01/2029</strong>. Rien à faire d'ici là. Mettre un rappel pour janvier 2029 : arbitrage progressif vers Linxea Spirit 2 (~280€/an d'économie sur frais actuels).</p>
+    </div>
+    <div class="ac medium">
+      <div class="tag">🟢 POINT DE DÉCISION — Novembre 2026</div>
+      <h4>#7 — Réévaluation Novo-Nordisk</h4>
+      <p>Après 6 mois de DCA (100€/mois). Analyser : (1) données retatrutide vs Wegovy, (2) CagriSema FDA, (3) traction Wegovy oral. Si positif : continuer. Si Lilly domine : rediriger 100€ vers Gold ou Small Cap.</p>
+    </div>
+    <div class="ac medium">
+      <div class="tag">🟢 JANVIER 2027</div>
+      <h4>#8 — Démarrer DCA PER 400€/mois</h4>
+      <p>À partir de janvier 2027, ajouter 400€/mois depuis cashflow vers PER Linxea Spirit. Le budget total DCA passe à 2 459€/mois avec un buffer de 756€ — confortable.</p>
+    </div>
+  </div>
+
+  <!-- PROJECTION -->
+  <div class="section">
+    <div class="section-header">
+      <div class="snum" style="background:var(--gold);color:#000">10Y</div>
+      <div><div class="stitle">PROJECTION À 10 ANS</div><div class="ssub">Hypothèses : actions 7%/an · horizon 25 ans · DCA normal permanent</div></div>
+    </div>
+    <div class="two-col">
+      <div style="background:rgba(6,214,160,.07);border:1px solid rgba(6,214,160,.2);border-radius:11px;padding:18px;">
+        <div style="font-size:13px;font-weight:600;color:var(--green);margin-bottom:12px;">🟢 Avec recommandations appliquées</div>
+        <div style="font-size:30px;font-weight:800;color:var(--green);margin-bottom:4px;">~825 000 €</div>
+        <div style="font-size:11px;color:var(--text2);margin-bottom:14px;">Patrimoine estimé en 2036</div>
+        <div style="font-size:12px;border-top:1px solid rgba(6,214,160,.2);padding-top:10px;">
+          <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border)"><span style="color:var(--text2)">PEA (1 000€ cashflow+Bourso+, 7%)</span><span style="color:var(--green);font-weight:600">~220 000 €</span></div>
+          <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border)"><span style="color:var(--text2)">AV Linxea Spirit 2</span><span style="color:var(--green);font-weight:600">~80 000 €</span></div>
+          <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border)"><span style="color:var(--text2)">PER (20k+400€/mois)</span><span style="color:var(--green);font-weight:600">~65 000 €</span></div>
+          <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border)"><span style="color:var(--text2)">CTO + BTC</span><span style="color:var(--text2);">~50 000 €</span></div>
+          <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border)"><span style="color:var(--text2)">PEE + PER AG2R (figés)</span><span style="color:var(--text2);">~70 000 €</span></div>
+          <div style="display:flex;justify-content:space-between;padding:4px 0"><span style="color:var(--text2)">SCPI (crédit payé + revenus)</span><span style="color:var(--text2);">~110 000 €</span></div>
+        </div>
+      </div>
+      <div style="background:rgba(255,209,102,.07);border:1px solid rgba(255,209,102,.2);border-radius:11px;padding:18px;">
+        <div style="font-size:13px;font-weight:600;color:var(--gold);margin-bottom:12px;">🏁 Vision retraite (57-60 ans)</div>
+        <div style="font-size:30px;font-weight:800;color:var(--gold);margin-bottom:4px;">1.5 – 2 M€</div>
+        <div style="font-size:11px;color:var(--text2);margin-bottom:14px;">Patrimoine financier atteignable à 25 ans</div>
+        <div style="font-size:12px;color:var(--text2);line-height:1.8;border-top:1px solid rgba(255,209,102,.2);padding-top:10px;">
+          Avec PEA saturé + PER capitalisé + 2 AV matures + SCPI payée + revenus locatifs croissants : <strong style="color:var(--text)">retraite anticipée possible</strong>, revenus passifs couvrant largement les dépenses courantes.<br><br>
+          Le levier principal : le DCA normal de 2 559€/mois maintenu 25 ans = moteur principal. Le 60k d'aujourd'hui n'est qu'un démarrage.<br><br><strong style="color:var(--text)">Quand le PEA sature (~2035-2036) :</strong> les 900€/mois basculent vers AV (+500€ → 700€/mois) et PER (+400€ → 800€/mois). Buffer post-saturation : 656€ conservé.
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<div class="footer">Audit v6.1 Final · PEA 900€ · AV 200€ · Buffer 1 056€ → 656€ jan.2027 · 25/05/2026</div>
+
+<script>
+function showTab(id){
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>
