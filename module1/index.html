@@ -1,0 +1,1310 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Module 1">
+<meta name="theme-color" content="#F4F5F9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1225" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}body{margin:0;font:14px/1.5 system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Lire une entreprise</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&family=Young+Serif&display=swap">
+<style>
+/* Mise en page : une colonne de lecture façon manuel scolaire, barre haute collante,
+   sommaire en liste numérotée. Encadrés par rôle : définition (encre), piège (ambre),
+   cas réel (filet), fil rouge imaginaire (pointillés), « À retenir » sur papier Seyès. */
+:root{
+  --paper:#F4F5F9; --surface:#FFFFFF; --ink:#18203F; --muted:#585F7D;
+  --line:#DCE0EA; --line-strong:#B8BFD4;
+  --accent:#2A3DB0; --accent-ink:#FFFFFF; --accent-soft:#E6E9F9;
+  --seyes:#D3D9F2; --seyes-strong:#A9B4E4; --margin:#D23C48;
+  --good:#1B7448; --good-soft:#E1F1E8; --bad:#B12E39; --bad-soft:#F8E2E4;
+  --warn:#8F530A; --warn-soft:#FAEED7;
+  --san:#6B3FA0; --su:#14795A; --fgr:#BF3A2B;
+  --f-display:"Young Serif", Georgia, "Times New Roman", serif;
+  --f-body:"Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0E1225; --surface:#161B33; --ink:#E6E9F5; --muted:#9CA4C6;
+    --line:#283053; --line-strong:#3B4472;
+    --accent:#95A6FF; --accent-ink:#0E1225; --accent-soft:#1F2752;
+    --seyes:#222A52; --seyes-strong:#323D78; --margin:#E2636D;
+    --good:#55C68F; --good-soft:#14342A; --bad:#F27E87; --bad-soft:#3A1B22;
+    --warn:#E8AA50; --warn-soft:#352812;
+    --san:#B898E8; --su:#52C59E; --fgr:#F0846F;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0E1225; --surface:#161B33; --ink:#E6E9F5; --muted:#9CA4C6;
+  --line:#283053; --line-strong:#3B4472;
+  --accent:#95A6FF; --accent-ink:#0E1225; --accent-soft:#1F2752;
+  --seyes:#222A52; --seyes-strong:#323D78; --margin:#E2636D;
+  --good:#55C68F; --good-soft:#14342A; --bad:#F27E87; --bad-soft:#3A1B22;
+  --warn:#E8AA50; --warn-soft:#352812;
+  --san:#B898E8; --su:#52C59E; --fgr:#F0846F;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.6;margin:0;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--paper)}
+a{color:var(--accent);text-underline-offset:3px}
+b,strong{font-weight:700}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Barre haute */
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:800px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;background:none;border:0;padding:4px 0;color:var(--ink);cursor:pointer;font:inherit;text-align:left}
+.brand .mod{font:600 .7rem/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:5px 7px;border-radius:5px;flex-shrink:0}
+.brand .bt{font-family:var(--f-display);font-size:1.08rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.tb-prog{font:600 .78rem/1 var(--f-mono);color:var(--muted);font-variant-numeric:tabular-nums;padding:6px 8px;border:1px solid var(--line);border-radius:999px;white-space:nowrap}
+.tb-link{font:700 .88rem/1 var(--f-body);color:var(--ink);text-decoration:none;padding:8px 10px;border-radius:6px}
+.tb-link:hover{background:var(--surface)}
+
+.wrap{max-width:760px;margin:0 auto;padding-block:22px 72px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* Typographie */
+h1,h2,.display{font-family:var(--f-display);font-weight:400;letter-spacing:-.005em;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.9rem,6.4vw,2.7rem)}
+.eyebrow{font:600 .72rem/1.35 var(--f-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.lead{font-size:1.1rem;line-height:1.55;color:var(--muted);margin:0 0 16px}
+.sec-h{font-family:var(--f-display);font-size:1.35rem;margin:36px 0 12px}
+.note{font-size:.82rem;line-height:1.5;color:var(--muted);margin:-6px 0 16px}
+.muted{color:var(--muted)}
+
+/* Boutons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 .98rem/1.25 var(--f-body);padding:12px 18px;border-radius:8px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);cursor:pointer;text-decoration:none;text-align:center}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.small{padding:8px 12px;font-size:.88rem}
+.btn.danger{border-color:var(--bad);color:var(--bad)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* Accueil */
+.hero{padding-block:8px 6px}
+.hero h1{margin-bottom:12px}
+.prog{margin:22px 0 18px}
+.segs{display:grid;gap:4px}
+.seg{height:9px;border-radius:2px;background:var(--line)}
+.seg.seen{background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.seg.half{background:var(--warn)}
+.seg.on{background:var(--good)}
+.prog-txt{margin:10px 0 0;font-size:.92rem;color:var(--muted)}
+.prog-txt b{color:var(--ink);font-variant-numeric:tabular-nums}
+.hero-cta{display:flex;flex-wrap:wrap;gap:10px}
+.toc-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.toc-row{display:grid;grid-template-columns:2.6rem minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:14px 6px;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
+.toc-row:hover{background:var(--surface)}
+.toc-num{font-family:var(--f-display);font-size:1.7rem;line-height:1;color:var(--accent);text-align:center;font-variant-numeric:tabular-nums}
+.toc-num.ex{font-size:1.2rem}
+.toc-main{min-width:0}
+.toc-title{display:block;font-weight:700;line-height:1.3}
+.toc-meta{display:block;font-size:.84rem;color:var(--muted);margin-top:2px}
+.toc-arrow{color:var(--muted);font-size:1.1rem}
+.chip{display:inline-block;font:600 .7rem/1 var(--f-mono);letter-spacing:.02em;padding:5px 8px;border-radius:999px;white-space:nowrap;background:var(--line);color:var(--muted);margin-top:6px}
+.chip.ok{background:var(--good-soft);color:var(--good)}
+.chip.ko{background:var(--bad-soft);color:var(--bad)}
+.chip.go{background:var(--accent-soft);color:var(--accent)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+td .chip{margin-top:0}
+.foot{margin-top:40px;font-size:.9rem;color:var(--muted)}
+.foot details{border-top:1px solid var(--line);padding-block:12px}
+.foot summary{cursor:pointer;font-weight:700;color:var(--ink)}
+.foot ul{padding-left:20px;margin:10px 0 0}
+.foot li{margin-bottom:6px}
+.sync-line{display:flex;align-items:flex-start;gap:8px;font-size:.85rem;line-height:1.4;color:var(--muted);margin:8px 0 0}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:var(--line-strong);flex-shrink:0;margin-top:.35em}
+.sync-line.on .sync-dot{background:var(--good)}
+.sync-line.pending .sync-dot{background:var(--warn)}
+.sync-line.error .sync-dot{background:var(--bad)}
+.reset-zone{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:14px}
+
+/* Chapitre */
+.crumb{margin:0 0 14px}
+.crumb a{color:var(--muted);text-decoration:none;font-weight:700;font-size:.92rem}
+.crumb a:hover{color:var(--accent)}
+.ch-head h1{margin-bottom:4px}
+.steps{list-style:none;margin:18px 0 24px;padding:2px 2px 8px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin}
+.step{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);font:700 .82rem/1.2 var(--f-body);white-space:nowrap;cursor:pointer;max-width:16rem}
+.step-t{overflow:hidden;text-overflow:ellipsis}
+.step-n{flex-shrink:0;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:600 .7rem/1 var(--f-mono);background:var(--line);color:var(--muted)}
+.step.seen .step-n{background:var(--good-soft);color:var(--good)}
+.step.cur{border-color:var(--accent);color:var(--ink)}
+.step.cur .step-n{background:var(--accent);color:var(--accent-ink)}
+.lesson h2{font-size:clamp(1.45rem,4.6vw,1.85rem);margin:0 0 16px}
+.lesson h3{font-family:var(--f-body);font-weight:700;font-size:1.05rem;margin:26px 0 8px}
+.lesson p{margin:0 0 14px}
+.lesson .list{margin:0 0 16px;padding-left:22px}
+.lesson .list li{margin-bottom:8px}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
+.pager .btn.primary{margin-left:auto}
+
+/* Encadrés */
+.box{margin:20px 0;padding:14px 16px;border-radius:8px;background:var(--surface);border:1px solid var(--line)}
+.box p:last-child,.box ul:last-child,.box ol:last-child{margin-bottom:0}
+.box ul,.box ol{padding-left:20px;margin:0 0 10px}
+.box li{margin-bottom:6px}
+.bh{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 8px!important}
+.tag{font:600 .68rem/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.def{background:var(--accent-soft);border-color:transparent}
+.def .tag{color:var(--accent)}
+.trap{background:var(--warn-soft);border-color:transparent}
+.trap .tag{color:var(--warn)}
+.fournil{border:1.5px dashed var(--line-strong);background:transparent}
+.real{border-color:var(--line-strong)}
+.tk{display:inline-block;font:600 .7rem/1 var(--f-mono);letter-spacing:.04em;padding:3px 6px;border-radius:4px;border:1px solid currentColor}
+.tk.san{color:var(--san)} .tk.su{color:var(--su)} .tk.fgr{color:var(--fgr)}
+
+.formula{margin:20px 0;padding:14px 16px;border-radius:8px;background:var(--surface);border:1px solid var(--line)}
+.formula .eq{font:600 1rem/1.5 var(--f-mono);color:var(--ink)}
+.formula .calc{font:400 .88rem/1.5 var(--f-mono);color:var(--muted);margin-top:6px}
+
+/* « À retenir » sur papier Seyès */
+.memo{margin:30px 0 8px;padding:0 16px 0 40px;background-color:var(--surface);
+  background-image:
+    linear-gradient(to right,transparent 26px,var(--margin) 26px,var(--margin) 27.5px,transparent 27.5px),
+    repeating-linear-gradient(to bottom,transparent 0 31px,var(--seyes-strong) 31px 32px),
+    repeating-linear-gradient(to bottom,transparent 0 7px,var(--seyes) 7px 8px);
+  border:1px solid var(--line);line-height:32px}
+.memo-t{font-family:var(--f-display);font-size:1.1rem;margin:0;color:var(--margin)}
+.memo ul{margin:0;padding:0 0 0 18px}
+.memo li{margin:0}
+
+/* Tableaux */
+.tw{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.93rem;line-height:1.45}
+th,td{padding:9px 12px;text-align:left;vertical-align:top}
+thead th{font:600 .7rem/1.3 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line-strong);white-space:nowrap;vertical-align:bottom}
+.grid tbody td{border-top:1px solid var(--line)}
+.grid tbody tr:first-child td{border-top:0}
+td.n,th.n{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.grid td.n{font-size:.88rem}
+.stmt td{padding:6px 14px}
+.stmt td.n{font-size:.92rem}
+.stmt tr.neg td.n{color:var(--muted)}
+.stmt tr.sub td{font-weight:700;border-top:1px solid var(--line-strong)}
+.stmt tr.tot td{font-weight:700;border-top:3px double var(--ink)}
+.stmt tr.hd td{font:600 .7rem/1.3 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-top:14px}
+.stmt td:first-child{min-width:12rem}
+
+/* Blocs divers */
+.trio{display:grid;gap:12px;margin:18px 0}
+@media (min-width:700px){.trio{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.trio-i{padding:14px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.trio-i p{margin:0 0 6px!important;font-size:.95rem}
+.trio-k{font:600 .7rem/1.3 var(--f-mono)!important;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.trio-m{font-family:var(--f-display);font-size:1.2rem!important;line-height:1.2}
+.co{padding:14px 0;border-top:1px solid var(--line)}
+.co:last-of-type{border-bottom:1px solid var(--line);margin-bottom:18px}
+.co p{margin:0 0 8px!important}
+.co-k{font:400 .82rem/1.4 var(--f-mono);color:var(--muted)}
+.pc{display:grid;gap:12px;margin:18px 0}
+@media (min-width:640px){.pc{grid-template-columns:1fr 1fr}}
+.pc>div{padding:14px;border-radius:8px;border:1px solid var(--line);background:var(--surface)}
+.pc p{margin:0!important}
+.ladder{margin:18px 0;display:grid;gap:4px;max-width:30rem}
+.lad-row{display:flex;gap:10px;align-items:baseline;padding:10px 14px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface)}
+.lad-row b{font-family:var(--f-mono);min-width:4.5rem}
+.lad-op{padding:2px 14px 2px 30px;color:var(--muted);font-size:.9rem;position:relative}
+.lad-op::before{content:"↓";position:absolute;left:14px}
+.steps-check{counter-reset:k;list-style:none;padding:0;margin:16px 0}
+.steps-check li{counter-increment:k;position:relative;padding:10px 0 10px 44px;border-top:1px solid var(--line)}
+.steps-check li::before{content:counter(k);position:absolute;left:4px;top:10px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:600 .78rem/1 var(--f-mono);background:var(--accent-soft);color:var(--accent)}
+
+/* Quiz */
+.q-head{margin-bottom:6px}
+.q-count{display:flex;justify-content:space-between;gap:10px;font:600 .8rem/1.3 var(--f-mono);color:var(--muted);margin:4px 0 8px;font-variant-numeric:tabular-nums}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--accent);transition:width .3s ease}
+.qcard{margin-top:22px}
+.q-text{font-family:var(--f-display);font-size:clamp(1.2rem,4.2vw,1.5rem);line-height:1.32;margin:0 0 20px;text-wrap:pretty}
+.opts{display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:2rem minmax(0,1fr);gap:12px;align-items:start;text-align:left;width:100%;padding:13px 14px;border:1.5px solid var(--line-strong);border-radius:10px;background:var(--surface);color:var(--ink);font:400 1rem/1.45 var(--f-body);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default}
+.opt-l{width:2rem;height:2rem;border-radius:6px;display:grid;place-items:center;font:600 .85rem/1 var(--f-mono);background:var(--paper);color:var(--muted)}
+.opt-t{padding-top:3px}
+.opt.right{border-color:var(--good);background:var(--good-soft)}
+.opt.right .opt-l{background:var(--good);color:var(--surface)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.wrong .opt-l{background:var(--bad);color:var(--surface)}
+.opt.dim{opacity:.55}
+.fb-box{margin:18px 0 14px;padding:14px 16px;border-radius:8px}
+.fb-box p{margin:0}
+.fb-box.ok{background:var(--good-soft)}
+.fb-box.ko{background:var(--bad-soft)}
+.fb-title{font-weight:700;margin-bottom:6px!important}
+.fb-box.ok .fb-title{color:var(--good)}
+.fb-box.ko .fb-title{color:var(--bad)}
+.result{padding:6px 0 10px}
+.score{font-family:var(--f-display);font-size:4.4rem;line-height:1;margin:6px 0 10px;font-variant-numeric:tabular-nums}
+.score span{font-size:2rem;color:var(--muted)}
+.res-msg{font-size:1.05rem;margin:0 0 18px}
+.res-msg.ok{color:var(--good)} .res-msg.ko{color:var(--bad)}
+.res-btns{display:flex;flex-wrap:wrap;gap:10px}
+.review{list-style:none;padding:0;margin:0}
+.rv{padding:14px 0;border-top:1px solid var(--line)}
+.rv p{margin:0 0 6px}
+.rv-q{font-weight:700}
+.rv-mark{font-family:var(--f-mono);margin-right:4px}
+.rv.ok .rv-mark{color:var(--good)} .rv.ko .rv-mark{color:var(--bad)}
+.rv-a{font-size:.95rem}
+.rv-e{font-size:.92rem;color:var(--muted)}
+
+/* Simulateurs */
+.widget{margin:22px 0;padding:16px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface)}
+.w-grid{display:grid;gap:18px}
+@media (min-width:720px){.w-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}}
+.ctrl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;margin-bottom:12px}
+.ctrl label{font-size:.88rem;color:var(--muted);line-height:1.3}
+.ctrl output{font:600 .88rem/1 var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctrl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--accent);margin:6px 0 0}
+.w-out .tw{margin:0}
+.w-delta{margin:10px 0 0;font-size:.95rem}
+.up{color:var(--good);font-weight:700} .down{color:var(--bad);font-weight:700}
+.seg-ctrl{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px}
+.seg-ctrl button{font:700 .88rem/1 var(--f-body);padding:9px 12px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);cursor:pointer}
+.seg-ctrl button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
+.kpi{padding:10px 12px;border:1px solid var(--line);border-radius:8px}
+.kpi b{display:block;font:600 1.2rem/1.2 var(--f-mono);font-variant-numeric:tabular-nums}
+.kpi span{display:block;font-size:.8rem;color:var(--muted);line-height:1.3;margin-top:2px}
+
+/* Lexique */
+.lex-search{width:100%;padding:12px 14px;font:1rem var(--f-body);border:1.5px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--ink);margin:16px 0 8px}
+.lex{margin:0}
+.lex-item{padding:12px 0;border-bottom:1px solid var(--line)}
+.lex dt{font-weight:700}
+.lex dd{margin:2px 0 0;color:var(--muted);font-size:.95rem}
+.lex dd a{font-size:.85rem;white-space:nowrap;margin-left:4px}
+
+@media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="topbar-in">
+  <button class="brand" id="homeBtn" type="button" aria-label="Retour au sommaire"><span class="mod">Module 1</span><span class="bt">Lire une entreprise</span></button>
+  <div class="tb-right"><span id="tbProgress" class="tb-prog" title="Chapitres validés"></span><a class="tb-link" href="#lexique">Lexique</a></div>
+</div></div>
+<main id="view" class="wrap"></main>
+
+<script>
+const STORE='m1-lire-entreprise-v1';
+const CH=[]; const FINAL=[]; const GLOSS=[]; const WIDGETS={};
+/* Progression : copie locale dans le navigateur + copie sur le compte Claude (capacité db),
+   fusionnée entre appareils. Une remise à zéro (resetAt) l'emporte sur les progressions plus anciennes. */
+const SYNC={status:'pending',ref:null,busy:false,pending:false,timer:null,retried:false};
+let CUR=null;
+function blank(){return{best:{},at:{},max:{},final:null,resetAt:0,updated:0};}
+const SEED={"at":{"c0":4,"c1":2,"c2":4,"c3":3},"best":{"c0":4,"c1":5,"c2":5},"final":null,"max":{"c0":4,"c1":3,"c2":4,"c3":3},"resetAt":0,"updated":1793310247250};
+let state=loadState();
+function loadState(){const d=blank();try{const s=JSON.parse(localStorage.getItem(STORE)||'null');if(s&&typeof s==='object')return Object.assign(d,s);}catch(e){}return Object.assign(d,JSON.parse(JSON.stringify(SEED)));}
+function saveLocal(){try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){}}
+function saveState(){state.updated=Date.now();saveLocal();queuePush();}
+function mx(x,y){return x==null?y:(y==null?x:Math.max(x,y));}
+function mergeStates(a,b){
+  a=Object.assign(blank(),a||{});b=Object.assign(blank(),b||{});
+  if((a.resetAt||0)!==(b.resetAt||0)){const w=(a.resetAt||0)>(b.resetAt||0)?a:b;return JSON.parse(JSON.stringify(w));}
+  const o=blank();o.resetAt=a.resetAt||0;
+  ['best','max'].forEach(f=>{new Set([...Object.keys(a[f]||{}),...Object.keys(b[f]||{})]).forEach(k=>{o[f][k]=mx(a[f][k],b[f][k]);});});
+  const newer=(a.updated||0)>=(b.updated||0)?a:b,older=newer===a?b:a;
+  o.at=Object.assign({},older.at||{},newer.at||{});
+  o.final=mx(a.final,b.final);o.updated=Math.max(a.updated||0,b.updated||0);
+  return o;
+}
+function canon(v){if(v&&typeof v==='object'&&!Array.isArray(v)){const o={};Object.keys(v).sort().forEach(k=>{if(k!=='updated')o[k]=canon(v[k]);});return o;}return v;}
+function sameCore(a,b){return JSON.stringify(canon(Object.assign(blank(),a||{})))===JSON.stringify(canon(Object.assign(blank(),b||{})));}
+function applyState(s){state=s;saveLocal();setTop();if(CUR==='home')viewHome(true);else refreshSyncLabel();}
+function queuePush(){if(!SYNC.ref)return;clearTimeout(SYNC.timer);SYNC.timer=setTimeout(()=>{SYNC.timer=null;pushNow();},1200);}
+async function pushNow(){
+  if(!SYNC.ref)return;
+  if(SYNC.busy){SYNC.pending=true;return;}
+  SYNC.busy=true;
+  try{await SYNC.ref.set(JSON.parse(JSON.stringify(state)));SYNC.retried=false;if(SYNC.status!=='on'){SYNC.status='on';refreshSyncLabel();}}
+  catch(e){
+    if(e&&e.code==='unavailable'&&!SYNC.retried){SYNC.retried=true;setTimeout(pushNow,1500+Math.random()*1500);}
+    else{SYNC.status='error';refreshSyncLabel();if(e&&['invalid_argument','revoked','not_granted','capability_disabled','capability_removed'].includes(e.code))SYNC.ref=null;}
+  }
+  finally{SYNC.busy=false;if(SYNC.pending){SYNC.pending=false;pushNow();}}
+}
+async function initSync(){
+  const c=window.claude;
+  if(!c||typeof c.use!=='function'){SYNC.status='local';refreshSyncLabel();return;}
+  try{
+    const [user,db]=await Promise.all([c.use('user'),c.use('db')]);
+    const uid=user&&db?await user.id():null;
+    if(!uid){SYNC.status='local';refreshSyncLabel();return;}
+    const ref=db.doc('data/users/'+uid+'/progress-m1');
+    const snap=await ref.get();
+    const remote=snap.exists?snap.data():null;
+    const merged=mergeStates(state,remote);
+    SYNC.ref=ref;SYNC.status='on';
+    applyState(merged);
+    if(!remote||!sameCore(merged,remote))await pushNow();
+    ref.onSnapshot(s=>{if(!s.exists||s.metadata.hasPendingWrites)return;const m=mergeStates(state,s.data());if(!sameCore(m,state))applyState(m);},()=>{SYNC.status='error';refreshSyncLabel();});
+  }catch(e){SYNC.status=SYNC.ref?'error':'local';refreshSyncLabel();}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&SYNC.timer){clearTimeout(SYNC.timer);SYNC.timer=null;pushNow();}});
+function refreshSyncLabel(){
+  const line=document.getElementById('syncLine'),txt=document.getElementById('syncTxt');if(!line||!txt)return;
+  const T={pending:'Connexion à ton compte Claude…',on:'Progression enregistrée sur ton compte Claude : tu la retrouves sur ton Mac et ton iPhone.',local:'Progression enregistrée sur cet appareil, dans cette app.',error:'Synchronisation interrompue. Ta progression reste gardée dans ce navigateur ; recharge la page pour réessayer.'};
+  line.className='sync-line '+SYNC.status;txt.textContent=T[SYNC.status]||T.local;
+}
+const view=document.getElementById('view');
+const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function nf(n,d=0){return Number(n).toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});}
+function need(c){return Math.ceil(c.quiz.length*0.8);}
+function passed(c){const b=state.best[c.id];return typeof b==='number'&&b>=need(c);}
+function chById(id){return CH.find(c=>c.id===id);}
+function setTop(){const n=CH.filter(passed).length;const el=document.getElementById('tbProgress');el.textContent=n+'/'+CH.length;el.setAttribute('aria-label',n+' chapitres validés sur '+CH.length);}
+function show(html,keep){CUR=null;view.innerHTML=html;if(!keep)window.scrollTo(0,0);setTop();}
+
+/* ---------- Petits gabarits pour le contenu ---------- */
+const SAN='<span class="tk san" title="Sanofi">SAN</span>';
+const SU='<span class="tk su" title="Schneider Electric">SU</span>';
+const FGR='<span class="tk fgr" title="Eiffage">FGR</span>';
+function box(kind,tag,html,tk=''){return `<div class="box ${kind}"><p class="bh"><span class="tag">${tag}</span>${tk}</p>${html}</div>`;}
+function def(html){return box('def','Définition',`<p>${html}</p>`);}
+function trap(html){return box('trap','Piège',`<p>${html}</p>`);}
+function real(tk,html){return box('real','Cas réel',html,tk);}
+function fournil(html){return box('fournil','Fil rouge · Le Fournil',html);}
+function mine(tk,html){return box('real','Ton portefeuille',html,tk);}
+function formula(eq,calc){return `<div class="formula"><div class="eq">${eq}</div>${calc?`<div class="calc">${calc}</div>`:''}</div>`;}
+function memo(items){return `<div class="memo"><p class="memo-t">À retenir</p><ul>${items.map(i=>`<li>${i}</li>`).join('')}</ul></div>`;}
+function tbl(head,rows,num=[]){return `<div class="tw"><table class="grid"><thead><tr>${head.map((h,i)=>`<th${num.includes(i)?' class="n"':''}>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td${num.includes(i)?' class="n"':''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;}
+function stmt(rows){return `<div class="tw"><table class="stmt"><tbody>${rows.map(r=>{const [l,v,k='']=r;if(k==='hd')return `<tr class="hd"><td colspan="2">${l}</td></tr>`;return `<tr class="${k}"><td>${l}</td><td class="n">${v}</td></tr>`;}).join('')}</tbody></table></div>`;}
+
+/* ===================== CHAPITRE 0 ===================== */
+CH.push({id:'c0',num:0,minutes:15,title:`Une action, c'est quoi exactement ?`,
+sections:[
+{t:`Un morceau d'entreprise`,h:`
+<p class="lead">Acheter une action, c'est acheter une petite part d'une entreprise réelle, avec ses usines, ses clients, ses bénéfices et ses dettes.</p>
+<p>Quand tu achètes une action Eiffage, tu deviens copropriétaire d'Eiffage. Ta part est minuscule, mais elle est réelle : tu as droit à ta fraction des bénéfices, versée en dividende ou réinvestie par l'entreprise, et tu peux voter à l'assemblée générale.</p>
+<p>Eiffage compte environ 93 millions d'actions. Avec une seule action, tu possèdes donc environ un 93 millionième de l'entreprise : de ses chantiers, de sa participation dans les autoroutes APRR, et aussi de ses dettes.</p>
+${def(`<b>Action</b> : titre de propriété qui représente une fraction du capital d'une entreprise. Elle donne droit à une part des bénéfices et à un droit de vote.`)}
+<p>La conséquence est simple. Sur le long terme, une action vaut ce que l'entreprise va gagner. Tout ce module sert à lire ce qu'une entreprise gagne vraiment, et dans quel état elle se trouve.</p>
+${trap(`En cas de faillite, les actionnaires passent après tout le monde : salariés, État, banques, détenteurs d'obligations. C'est pour ça qu'une action peut tomber à zéro. C'est aussi pour ça qu'elle rapporte plus qu'un livret sur la durée : l'actionnaire est payé pour porter ce risque.`)}`},
+{t:`Le cours ne dit pas si c'est cher`,h:`
+<p>Aujourd'hui, Schneider cote 255 €, Eiffage 99 € et Sanofi 72 €. Le réflexe naturel est de penser que Schneider est la plus chère. C'est faux, ou plutôt : ce seul chiffre ne permet pas de le savoir.</p>
+<p>Le cours dépend du nombre de parts dans lequel l'entreprise est découpée. Une pizza coupée en 4 parts ou en 12 parts reste la même pizza. La part de 4 coûte plus cher, la pizza non.</p>
+${formula(`Capitalisation boursière = Cours × Nombre d'actions`,`C'est le prix que le marché donne à toute l'entreprise.`)}
+${tbl(['Entreprise','Cours','Nombre d\'actions','Capitalisation'],[
+[`${SAN} Sanofi`,'72 €','≈ 1,20 milliard','≈ 86 Md€'],
+[`${SU} Schneider`,'255 €','≈ 562 millions','≈ 143 Md€'],
+[`${FGR} Eiffage`,'99 €','≈ 93 millions','≈ 9,2 Md€']],[1,2,3])}
+<p class="note">Cours au 18/10/2026. Nombres d'actions arrondis, calculés à partir des publications 2025 et de données de marché.</p>
+<p>Regarde la dernière colonne. Schneider vaut en bourse environ 15 fois Eiffage, alors que son chiffre d'affaires (40 Md€) ne fait que 1,6 fois celui d'Eiffage (25 Md€). Le marché paie donc chaque euro de vente de Schneider beaucoup plus cher. Comprendre pourquoi, c'est exactement ce que tu sauras faire à la fin du module 2.</p>
+${def(`<b>Capitalisation boursière</b> : valeur totale des actions d'une entreprise au cours actuel. On compare les entreprises avec la capitalisation et avec des ratios, jamais avec le cours seul.`)}`},
+{t:`Lire les unités`,h:`
+<p>Les comptes des grandes entreprises sont présentés en millions d'euros. Il faut savoir convertir sans hésiter.</p>
+${tbl(['Notation','Se lit','Vaut'],[
+['m€ ou M€','million d\'euros','1 000 000 €'],
+['Md€ ou Mds€','milliard d\'euros','1 000 m€'],
+['bn (en anglais)','billion américain = milliard','à ne pas confondre avec le « billion » français, qui vaut mille milliards']])}
+<p>Exemple : Sanofi publie un chiffre d'affaires 2025 de 43 626 m€. Cela fait 43,6 Md€, soit 43 626 000 000 €.</p>
+<h3>Points de pourcentage et points de base</h3>
+<p>Quand une marge passe de 18,2 % à 18,7 %, elle gagne <b>0,5 point</b>, pas 0,5 %. En relatif, c'est une hausse de 2,7 % (0,5 ÷ 18,2). Les entreprises parlent souvent en <b>points de base</b> (pb) : 1 pb = 0,01 point. Donc +0,5 point = +50 pb.</p>
+${real(SU,`<p>Schneider annonce pour 2025 une marge d'EBITA ajusté de 18,7 %, en hausse organique de 50 points de base. Traduction : +0,5 point, hors effets de change et d'acquisitions. Tu verras l'EBITA au chapitre 5 et la croissance organique au chapitre 2.</p>`)}`},
+{t:`Les trois entreprises du module`,h:`
+<p>On va disséquer trois entreprises françaises du CAC 40, choisies parce que leurs modèles économiques sont très différents. C'est ce contraste qui rend les chiffres parlants.</p>
+<div class="co"><p class="bh">${SAN}<b>Sanofi</b></p><p>Laboratoire pharmaceutique. Vend des médicaments, dont son produit phare Dupixent (dermatite atopique, asthme), et des vaccins. Inventer un médicament coûte des milliards et prend dix ans ; le fabriquer coûte très peu. Le brevet protège les ventes pendant une durée limitée.</p><p class="co-k">CA 2025 : 43,6 Md€ · cours 72 €</p></div>
+<div class="co"><p class="bh">${SU}<b>Schneider Electric</b></p><p>Équipements et logiciels pour gérer l'électricité : tableaux électriques, onduleurs et refroidissement pour data centers, automatismes industriels. Profite de l'électrification et de la construction de data centers pour l'IA. Un industriel avec une part croissante de logiciels.</p><p class="co-k">CA 2025 : 40,2 Md€ · cours 255 €</p></div>
+<div class="co"><p class="bh">${FGR}<b>Eiffage</b></p><p>Deux métiers en un. Le BTP (construction, routes, réseaux d'énergie), à marges faibles. Les concessions, surtout les autoroutes APRR, où Eiffage perçoit les péages pendant une durée fixée par l'État, à marges très élevées.</p><p class="co-k">CA 2025 : 25,3 Md€ · cours 99 €</p></div>
+${mine(`${SAN}${SU}`,`<p>Sanofi et Schneider sont dans ton PEA. Tout ce que tu apprends ici s'applique directement à des lignes que tu détiens.</p>`)}`},
+{t:`Le fil rouge : Le Fournil`,h:`
+<p>Les vrais comptes sont énormes et pleins d'exceptions. Pour comprendre chaque mécanisme, on utilise aussi une boulangerie imaginaire aux chiffres ronds : <b>Le Fournil</b>. Ses encadrés ont une bordure en pointillés, pour les distinguer des cas réels.</p>
+${fournil(`<ul><li>Une boulangerie-pâtisserie de quartier, constituée en société.</li><li>500 000 € de ventes par an, dont une partie à un hôtel voisin qui paie à 60 jours.</li><li>Des fours et des vitrines achetés en partie à crédit.</li><li>10 000 actions, détenues par la famille Dupont et quelques amis.</li></ul>`)}
+<p>Chaque chapitre montre le mécanisme sur le Fournil, puis passe aux vrais chiffres de Sanofi, Schneider et Eiffage.</p>
+${memo([`Une action est une part d'entreprise : bénéfices, dettes et risques compris.`,`Le cours seul ne dit rien. On compare des capitalisations et des ratios.`,`m€ = million, Md€ = milliard. 1 point de base = 0,01 point de %.`])}`}
+],
+quiz:[
+{q:`Schneider cote 255 € et Sanofi 72 €. Que peux-tu en conclure ?`,o:[`Schneider est plus chère que Sanofi`,`Sanofi est une meilleure affaire, son action coûte moins`,`Rien sur la cherté : il faut rapporter le prix à la taille et aux bénéfices`,`Schneider fait forcément plus de bénéfices que Sanofi`],a:2,e:`Le cours dépend du nombre d'actions. Pour juger si c'est cher, on rapporte le prix à ce que l'entreprise gagne (le PER, par exemple). Sanofi a environ 1,2 milliard d'actions, Schneider environ 562 millions.`},
+{q:`Une entreprise a 50 millions d'actions qui cotent 40 € chacune. Quelle est sa capitalisation ?`,o:[`200 M€`,`2 Md€`,`20 Md€`,`90 M€`],a:1,e:`50 000 000 × 40 € = 2 000 000 000 €, soit 2 000 m€ ou 2 Md€.`},
+{q:`Un communiqué indique un chiffre d'affaires de 25 300 m€. Cela fait :`,o:[`25,3 millions d'euros`,`2,53 milliards d'euros`,`253 milliards d'euros`,`25,3 milliards d'euros`],a:3,e:`25 300 millions = 25,3 milliards. C'est le CA 2025 d'Eiffage.`},
+{q:`Une marge passe de 18,2 % à 18,7 %. Quelle formulation est exacte ?`,o:[`Hausse de 50 points de base`,`Hausse de 0,5 %`,`Hausse de 5 points`,`Hausse de 5 %`],a:0,e:`18,7 − 18,2 = 0,5 point, soit 50 points de base (1 pb = 0,01 point). En relatif, c'est +2,7 %. On ne dit jamais « +0,5 % » pour un écart entre deux taux.`},
+{q:`Eiffage fait faillite. Qui est remboursé en dernier ?`,o:[`Les banques`,`Les détenteurs d'obligations`,`Les actionnaires`,`Les fournisseurs`],a:2,e:`Les actionnaires sont les propriétaires : ils sont servis en dernier, après tous les créanciers. C'est le risque qu'ils acceptent en échange d'un rendement espéré plus élevé.`}
+]});
+
+/* ===================== CHAPITRE 1 ===================== */
+CH.push({id:'c1',num:1,minutes:15,title:`Les trois documents financiers`,
+sections:[
+{t:`Ton budget, version entreprise`,h:`
+<p class="lead">Toute l'analyse fondamentale repose sur trois documents. Tu les connais déjà sans le savoir : ce sont ceux de ton budget personnel.</p>
+${tbl(['Toi','L\'entreprise','Le document'],[
+['Ton salaire et tes dépenses de l\'année','Ses ventes et ses charges de l\'année','<b>Compte de résultat</b>'],
+['Ce que tu possèdes et ce que tu dois au 31 décembre : appartement, épargne, crédit restant','Ses usines, ses stocks, sa trésorerie, ses dettes','<b>Bilan</b>'],
+['Les mouvements de ton compte courant','Les entrées et sorties réelles d\'argent','<b>Tableau des flux de trésorerie</b>']])}
+<p>Les trois se lisent ensemble. Chacun répond à une question différente, et c'est en les confrontant qu'on comprend une entreprise.</p>`},
+{t:`Le film, la photo, le relevé`,h:`
+<div class="trio">
+<div class="trio-i"><p class="trio-k">Compte de résultat</p><p class="trio-m">Le film de l'année</p><p>Du 1er janvier au 31 décembre. L'entreprise a-t-elle gagné de l'argent, au sens comptable ?</p></div>
+<div class="trio-i"><p class="trio-k">Bilan</p><p class="trio-m">La photo à une date</p><p>Au 31 décembre au soir. Que possède-t-elle, et que doit-elle ?</p></div>
+<div class="trio-i"><p class="trio-k">Tableau des flux</p><p class="trio-m">Le relevé bancaire</p><p>Sur la même année. Combien d'argent est réellement entré et sorti ?</p></div>
+</div>
+<p>Le compte de résultat et le tableau des flux couvrent la même période. Le bilan est la photo prise à la fin de cette période ; celui de l'année précédente est la photo de départ. Les flux expliquent comment on passe d'une photo à l'autre.</p>
+<p>En anglais, tu croiseras <i>income statement</i> ou <i>P&amp;L</i>, <i>balance sheet</i> et <i>cash flow statement</i>.</p>`},
+{t:`Bénéfice et cash : deux choses différentes`,h:`
+<p>C'est l'idée la plus importante du module, et celle que la plupart des particuliers ne maîtrisent pas.</p>
+<p>La comptabilité enregistre une vente quand elle est réalisée, pas quand elle est payée. Elle enregistre une charge quand la ressource est consommée, pas quand elle est payée.</p>
+${def(`<b>Comptabilité d'engagement</b> : on enregistre les produits et les charges au moment où ils sont gagnés ou consommés, quelle que soit la date du paiement.`)}
+${fournil(`<p><b>Cas 1.</b> Le 15 décembre, le Fournil livre 20 000 € de viennoiseries à l'hôtel voisin, qui paiera le 15 février. Dans les comptes de l'année : +20 000 € de ventes, mais 0 € encaissé.</p><p><b>Cas 2.</b> En janvier, le Fournil achète un four à 30 000 €, payé comptant, qui servira 10 ans. Sortie de cash immédiate de 30 000 €, mais la charge est étalée : environ 3 000 € par an pendant 10 ans.</p>`)}
+<p>Dans les deux cas, le bénéfice et le cash racontent des histoires différentes. Aucun des deux n'est faux : ils mesurent deux choses distinctes, et il faut lire les deux.</p>
+${trap(`Une entreprise peut afficher des bénéfices et manquer de cash. Beaucoup de faillites de PME arrivent ainsi : des clients qui paient trop tard, une croissance trop rapide à financer. À l'inverse, une entreprise en perte comptable peut générer du cash.`)}`},
+{t:`Où trouver les comptes`,h:`
+<ul class="list">
+<li><b>Le communiqué de résultats</b> : 10 à 30 pages avec les chiffres clés et les commentaires de la direction. Publié pour l'année et pour le semestre ; certains publient aussi un chiffre d'affaires trimestriel. Sanofi publie ses résultats annuels fin janvier, Schneider et Eiffage fin février.</li>
+<li><b>Le document d'enregistrement universel (DEU)</b> : le rapport annuel complet, souvent plus de 300 pages, avec les comptes détaillés et les notes annexes qui expliquent chaque ligne.</li>
+<li><b>La page « Investisseurs » du site de l'entreprise</b>, où tout est archivé, avec les présentations faites aux analystes.</li>
+<li><b>Les sites boursiers</b> (Boursorama, Zonebourse…) : pratiques pour un coup d'œil, mais leurs définitions ne sont pas toujours celles de l'entreprise.</li>
+</ul>
+${real(SAN,`<p>Fin 2025, Sanofi publie une dette nette de 11,0 Md€, hors dettes de loyers. Un site boursier affiche 15,3 Md€ pour la même entreprise, avec une autre définition. Même entreprise, même date, plus de 4 Md€ d'écart.</p><p>Règle : en cas de doute, la publication de l'entreprise fait foi, et tu lis sa définition.</p>`)}
+<h3>Comptes consolidés</h3>
+<p>Un groupe comme Eiffage, c'est une société mère et des centaines de filiales. Les <b>comptes consolidés</b> les additionnent comme s'il s'agissait d'une seule entreprise. C'est toujours ceux-là qu'on analyse.</p>
+${memo([`Compte de résultat = le film. Bilan = la photo. Flux = le relevé bancaire.`,`Bénéfice ≠ cash, à cause des décalages de paiement et des investissements étalés.`,`Source primaire d'abord : le communiqué et le DEU de l'entreprise.`])}`}
+],
+quiz:[
+{q:`Quel document répond à la question « combien de cash l'entreprise a-t-elle réellement encaissé cette année ? »`,o:[`Le compte de résultat`,`Le bilan`,`Les notes annexes`,`Le tableau des flux de trésorerie`],a:3,e:`Le tableau des flux suit l'argent réellement entré et sorti. Le compte de résultat suit les ventes et charges comptables, qui ne sont pas forcément encaissées ou payées.`},
+{q:`Le bilan est arrêté au 31 décembre 2025. Il montre :`,o:[`Les ventes de l'année`,`Ce que l'entreprise possède et doit à cette date`,`L'évolution du cours de bourse`,`Les dividendes des années à venir`],a:1,e:`Le bilan est une photo à une date : actifs d'un côté, capitaux propres et dettes de l'autre. Les ventes de l'année sont dans le compte de résultat.`},
+{q:`Le Fournil livre 20 000 € à un hôtel le 15 décembre, payés le 15 février. Dans les comptes de l'année :`,o:[`Ni vente ni encaissement`,`Une vente, mais pas d'encaissement`,`Un encaissement, mais pas de vente`,`Une vente et un encaissement`],a:1,e:`La vente compte dès la livraison (comptabilité d'engagement). Le cash n'arrive qu'en février. Le bénéfice de l'année inclut donc ces 20 000 €, le cash de l'année non.`},
+{q:`Le Fournil achète un four de 30 000 € comptant, utilisable 10 ans. L'année de l'achat :`,o:[`Une sortie de cash de 30 000 € et une charge d'environ 3 000 €`,`Une charge de 30 000 € et aucune sortie de cash`,`Aucune sortie de cash et une charge de 3 000 €`,`Une charge de 30 000 € et une sortie de cash de 3 000 €`],a:0,e:`L'argent sort en totalité au moment de l'achat. La charge, elle, est étalée sur la durée d'utilisation : c'est l'amortissement, au chapitre 5.`},
+{q:`Deux sites donnent deux dettes nettes différentes pour Sanofi. Que fais-tu ?`,o:[`Tu prends la plus élevée, par prudence`,`Tu fais la moyenne des deux`,`Tu vérifies la définition dans la publication de Sanofi`,`Tu choisis le site le plus connu`],a:2,e:`Les écarts viennent presque toujours de définitions différentes (dettes de loyers incluses ou non, par exemple). La source primaire et sa définition font foi.`}
+]});
+
+/* ===================== CHAPITRE 2 ===================== */
+CH.push({id:'c2',num:2,minutes:20,title:`Compte de résultat (1) : ventes et marge brute`,
+sections:[
+{t:`La cascade`,h:`
+<p class="lead">Le compte de résultat se lit de haut en bas, comme une cascade : on part des ventes et on retire les coûts étage par étage, jusqu'au bénéfice.</p>
+${fournil(`<p>Le compte de résultat annuel du Fournil, en euros :</p>`+stmt([
+['Chiffre d\'affaires','500 000'],
+['Coût des ventes (farine, beurre, énergie du four)','(200 000)','neg'],
+['Marge brute','300 000','sub'],
+['Charges opérationnelles (salaires, loyer, publicité)','(220 000)','neg'],
+['EBITDA','80 000','sub'],
+['Amortissements (fours, vitrines)','(18 000)','neg'],
+['Résultat opérationnel','62 000','sub'],
+['Intérêts de l\'emprunt','(4 000)','neg'],
+['Résultat avant impôt','58 000','sub'],
+['Impôt sur les sociétés (25 %)','(14 500)','neg'],
+['Résultat net','43 500','tot']]))}
+<p class="note">Convention comptable : un montant entre parenthèses est négatif. Le double trait signale le résultat final.</p>
+<p>Ce chapitre couvre les trois premières lignes. Le chapitre 3 descend jusqu'au résultat net, et le chapitre 5 revient sur l'EBITDA et les amortissements.</p>`},
+{t:`Le chiffre d'affaires`,h:`
+${def(`<b>Chiffre d'affaires (CA)</b> : total des ventes de l'année, hors taxes. On dit aussi « ventes » ou « revenus » ; en anglais <i>revenue</i> ou <i>sales</i>. C'est la première ligne, la <i>top line</i>.`)}
+<p>Le CA mesure la taille de l'activité, pas sa rentabilité. Une entreprise peut doubler son CA en vendant à perte.</p>
+<p>Ce qui compte le plus, c'est sa <b>croissance</b>, et surtout l'origine de cette croissance.</p>
+${fournil(`<p>Le Fournil passe de 470 000 € à 500 000 € de CA. Croissance : (500 000 − 470 000) ÷ 470 000 = +6,4 %. Mais si 25 000 € viennent d'une petite boutique rachetée en cours d'année, la boulangerie d'origine n'a presque pas progressé.</p>`)}`},
+{t:`Croissance publiée ou organique`,h:`
+<p>Une croissance de CA peut venir de trois sources :</p>
+<ol class="list"><li><b>L'activité elle-même</b> : plus de volumes vendus, des prix plus élevés. C'est la croissance qui compte.</li><li><b>Les devises</b> : Sanofi vend beaucoup aux États-Unis, en dollars. Si le dollar baisse face à l'euro, les mêmes ventes en dollars rapportent moins d'euros une fois converties.</li><li><b>Les acquisitions</b> : racheter une entreprise ajoute son CA, sans que l'activité d'origine ait progressé.</li></ol>
+${def(`<b>Croissance organique</b> ou <b>à périmètre et change constants (pcc)</b> : croissance recalculée sans l'effet des devises ni des acquisitions et cessions. <b>À taux de change constants (TCC)</b> : sans l'effet des devises seulement.`)}
+${tbl(['Exercice 2025','Publiée','Hors effets','Lecture'],[
+[`${SAN} Sanofi`,'+6,2 %','+9,9 % (TCC)','La baisse du dollar a coûté près de 4 points'],
+[`${SU} Schneider`,'+5,2 %','+8,9 % (organique)','Même effet, surtout lié aux devises'],
+[`${FGR} Eiffage`,'+8,0 %','+4,8 % (pcc)','Environ 3 points apportés par les acquisitions']],[1,2])}
+<p class="note">Sources : communiqués annuels de Sanofi (29/01/2026), Schneider (26/02/2026) et Eiffage (25/02/2026).</p>
+<p>Pour juger la qualité du métier, regarde l'organique. Mais en tant qu'actionnaire en euros, tu touches le publié : un dollar durablement faible finit par peser sur les bénéfices que tu reçois. Les deux comptent.</p>
+${real(FGR,`<p>Eiffage a consacré environ 0,8 Md€ à des acquisitions en 2025. Une partie de sa croissance publiée a donc été achetée, pas gagnée par l'activité existante. Ce n'est pas un défaut en soi : tout dépend du prix payé et de ce que rapportent ces acquisitions.</p>`)}`},
+{t:`La marge brute`,h:`
+<p>Sous le CA, on retire le <b>coût des ventes</b> : ce qu'a coûté la fabrication de ce qui a été vendu. Matières premières, énergie des usines, main-d'œuvre de production.</p>
+${formula(`Marge brute = CA − Coût des ventes<br>Taux de marge brute = Marge brute ÷ CA`,`Fournil : 300 000 ÷ 500 000 = 60 %`)}
+<p>Le taux de marge brute révèle le modèle économique :</p>
+${tbl(['','Taux de marge brute','Pourquoi'],[
+[`${SAN}`,'≈ 72 %','Une boîte de médicament coûte peu à produire par rapport à son prix. Les gros coûts sont ailleurs : recherche et ventes.'],
+[`${SU}`,'≈ 43 %','Du matériel physique : cuivre, électronique, usines. Les logiciels tirent la marge vers le haut.'],
+[`${FGR}`,'non mis en avant','Dans le BTP, l\'essentiel du CA part en matériaux, sous-traitance et main-d\'œuvre de chantier.']],[1])}
+<p class="note">Sanofi : ordre de grandeur issu de données de marché, cohérent avec les estimations d'analystes (72-73 %). Schneider : 42,6 % publié pour 2024.</p>
+${trap(`On compare des marges brutes entre entreprises du même secteur. Dire que Sanofi est « meilleure » qu'Eiffage parce que sa marge brute est plus haute n'a pas de sens : ce sont deux métiers différents.`)}`},
+{t:`Quand la marge brute bouge`,h:`
+<p>Une marge brute qui baisse est un signal à creuser. Deux causes principales :</p>
+<ul class="list"><li><b>Les prix de vente baissent</b> : concurrence, arrivée de génériques pour un médicament dont le brevet expire, client qui négocie plus dur.</li><li><b>Les coûts montent plus vite que les prix</b> : matières premières, énergie, salaires.</li></ul>
+${real(SU,`<p>En 2025, Schneider a subi un effet prix net négatif d'environ 179 m€ sur ses matières premières et composants : ses coûts ont augmenté plus vite que ce qu'il a pu répercuter à ses clients. Sa marge a quand même progressé, grâce aux volumes et à la baisse de ses frais centraux.</p>`)}
+<p>À l'inverse, une entreprise capable de monter ses prix sans perdre de clients a ce qu'on appelle du <b>pricing power</b>, ou pouvoir de fixation des prix. C'est l'un des meilleurs signes de qualité, et la marge brute est l'endroit où il se voit.</p>
+${fournil(`<p>Le prix du beurre monte de 30 %. Si le Fournil ne touche pas au prix de ses croissants, sa marge brute baisse. S'il monte ses prix et que les clients restent, elle tient. C'est le pricing power, à l'échelle d'une boulangerie.</p>`)}
+${memo([`Croissance : toujours comparer publiée et organique.`,`Marge brute = CA − coût des ventes. Elle révèle le modèle économique.`,`On ne compare des marges qu'à l'intérieur d'un même secteur.`])}`}
+],
+quiz:[
+{q:`Le Fournil vend pour 500 000 € avec un coût des ventes de 200 000 €. Taux de marge brute ?`,o:[`40 %`,`60 %`,`250 %`,`30 %`],a:1,e:`Marge brute = 500 000 − 200 000 = 300 000 €. Taux = 300 000 ÷ 500 000 = 60 %.`},
+{q:`Sanofi : CA +6,2 % publié, +9,9 % à taux de change constants. Explication la plus probable ?`,o:[`Sanofi a vendu des filiales`,`Les prix des médicaments ont baissé`,`La baisse de devises comme le dollar a réduit la croissance publiée`,`Une erreur de calcul dans le communiqué`],a:2,e:`TCC = taux de change constants. L'écart entre +9,9 % et +6,2 % vient des devises. Sanofi réalise une grosse partie de ses ventes en dollars.`},
+{q:`Eiffage : CA +8,0 % publié, +4,8 % à périmètre et change constants. Que comprends-tu ?`,o:[`Une partie de la croissance vient d'acquisitions`,`L'activité existante a reculé`,`Eiffage a été pénalisé par les devises`,`La croissance organique est supérieure à la publiée`],a:0,e:`Quand la croissance publiée dépasse l'organique, c'est que des acquisitions (ou des devises favorables) l'ont gonflée. Eiffage a investi environ 0,8 Md€ en acquisitions en 2025.`},
+{q:`Pourquoi la marge brute de Sanofi (≈ 72 %) dépasse-t-elle largement celle de Schneider (≈ 43 %) ?`,o:[`Sanofi est mieux gérée`,`Sanofi paie moins d'impôts`,`Schneider vend à perte`,`Un médicament coûte peu à fabriquer par rapport à son prix ; les gros coûts sont la recherche et les ventes`],a:3,e:`La marge brute reflète le modèle économique. Chez Sanofi, les coûts lourds (R&D, forces de vente) se trouvent sous la marge brute. Chez Schneider, fabriquer du matériel coûte cher.`},
+{q:`Une entreprise monte ses prix de 5 % et garde tous ses clients. Comment s'appelle cette capacité ?`,o:[`Le pricing power`,`Le levier financier`,`La croissance externe`,`L'effet de change`],a:0,e:`Le pricing power est la capacité à augmenter ses prix sans perdre de clients. Il protège la marge brute quand les coûts montent.`}
+]});
+
+/* ===================== CHAPITRE 3 ===================== */
+CH.push({id:'c3',num:3,minutes:25,title:`Compte de résultat (2) : jusqu'au résultat net`,
+sections:[
+{t:`Les charges opérationnelles`,h:`
+<p class="lead">Après la marge brute, l'entreprise paie son fonctionnement : chercher, vendre, administrer.</p>
+<ul class="list"><li><b>Recherche et développement (R&amp;D)</b> : énorme dans la pharma, plus modeste dans l'industrie, quasi nulle dans le BTP.</li><li><b>Frais commerciaux et marketing</b> : forces de vente, publicité, congrès. Ton propre poste chez Immunocore est une charge commerciale d'Immunocore.</li><li><b>Frais généraux et administratifs</b> : siège, finance, informatique, juridique.</li></ul>
+<p>En anglais, on regroupe souvent les deux derniers sous le sigle <b>SG&amp;A</b> (<i>selling, general and administrative</i>).</p>
+${real(SAN,`<p>Sanofi consacre chaque année plusieurs milliards d'euros à la R&amp;D, de l'ordre de 15 à 20 % de son chiffre d'affaires. Vérifie le montant exact dans le communiqué annuel. C'est une dépense d'aujourd'hui qui finance les ventes de dans dix ans.</p>`)}`},
+{t:`Le résultat opérationnel`,h:`
+${formula(`Résultat opérationnel = Marge brute − Charges opérationnelles − Amortissements<br>Marge opérationnelle = Résultat opérationnel ÷ CA`,`Fournil : 62 000 ÷ 500 000 = 12,4 %`)}
+${def(`<b>Résultat opérationnel</b>, ou <b>EBIT</b> (<i>earnings before interest and taxes</i>) : ce que rapporte le métier de l'entreprise, avant de payer les intérêts de sa dette et ses impôts.`)}
+<p>C'est la ligne la plus importante pour juger le business lui-même. Elle ne dépend ni de la façon dont l'entreprise est financée (beaucoup de dette ou pas), ni de la fiscalité de son pays.</p>
+<p>Chaque entreprise lui donne son propre nom, avec des définitions un peu différentes. Schneider parle d'« EBITA ajusté », Eiffage de « résultat opérationnel courant », Sanofi de « résultat opérationnel des activités ».</p>
+${tbl(['2025','Indicateur','Montant','Marge'],[
+[`${SU}`,'EBITA ajusté','7 520 m€','18,7 %'],
+[`${FGR}`,'Résultat opérationnel courant','≈ 2,6 Md€','≈ 10 %']],[2,3])}
+<p>« Courant » veut dire : hors éléments exceptionnels, comme une plus-value de cession ou un plan de restructuration.</p>
+${real(FGR,`<p>La marge d'Eiffage mélange deux mondes. Le pôle Énergie Systèmes affiche une marge opérationnelle courante de 5,2 % au 1er semestre 2026, typique du BTP. Les autoroutes ont des marges bien plus élevées : une fois l'autoroute construite, chaque voiture qui passe paie un péage pour un coût faible. La moyenne du groupe, autour de 10 %, combine les deux.</p>`)}`},
+{t:`Le levier opérationnel`,h:`
+<p>Une partie des charges est <b>fixe</b> : le loyer, les salaires de base, le siège ne baissent pas quand les ventes baissent. Conséquence : le résultat varie beaucoup plus fort que le chiffre d'affaires.</p>
+<div class="widget" data-widget="cascade"></div>
+<p>Essaie dans le simulateur :</p>
+<ol class="list"><li>Baisse le CA de 10 %, à 450 000 €, sans toucher au reste. Le résultat net passe de 43 500 € à 21 000 € : il est divisé par deux.</li><li>Remets 500 000 € et monte le coût des ventes de 40 % à 45 %, comme si le beurre augmentait. Regarde ce que devient le résultat net.</li><li>Monte les intérêts à 20 000 €. Le résultat opérationnel ne bouge pas, le résultat net si.</li></ol>
+${def(`<b>Levier opérationnel</b> : quand une entreprise a beaucoup de charges fixes, une petite variation du chiffre d'affaires entraîne une grande variation du résultat, dans les deux sens.`)}
+<p>C'est pour ça que les actions des entreprises cycliques (BTP, industrie, automobile) chutent fort en récession et rebondissent fort en reprise.</p>`},
+{t:`Intérêts, impôts, résultat net`,h:`
+<p>Sous le résultat opérationnel, il reste trois étapes :</p>
+<ol class="list"><li><b>Le résultat financier</b> : surtout les intérêts payés sur la dette, moins les intérêts reçus sur la trésorerie. Négatif pour la plupart des entreprises endettées.</li><li><b>L'impôt sur les sociétés</b> : 25 % en France au taux normal, des taux différents selon les pays.</li><li><b>La part des minoritaires</b> : étape suivante.</li></ol>
+<p>Ce qui reste est le <b>résultat net</b>, le bénéfice de l'année. La <b>marge nette</b> = résultat net ÷ CA.</p>
+${real(FGR,`<p>En 2025, le résultat net d'Eiffage recule de 1,6 %, mais progresse de 8,9 % à fiscalité constante. La différence vient du changement de fiscalité en France, qui a alourdi l'impôt des grandes entreprises en 2025. Même business, deux lectures : l'activité a progressé, l'État a prélevé davantage.</p>`)}`},
+{t:`Part du groupe et minoritaires`,h:`
+<p>Eiffage contrôle APRR, sa principale société d'autoroutes, mais n'en détient qu'environ la moitié (à vérifier dans le DEU). Comme il la contrôle, les règles comptables l'obligent à intégrer 100 % des ventes et des bénéfices d'APRR dans ses comptes. Ensuite, on retire la part du bénéfice qui revient aux autres actionnaires d'APRR.</p>
+${def(`<b>Résultat net part du groupe</b> : la partie du bénéfice qui revient aux actionnaires de la société cotée. C'est la seule qui t'intéresse en tant qu'actionnaire. Le reste s'appelle les <b>intérêts minoritaires</b> (ou participations ne donnant pas le contrôle).`)}
+${real(FGR,stmt([
+['Chiffre d\'affaires 2025','25,3 Md€'],
+['Résultat opérationnel courant','≈ 2,6 Md€ · ≈ 10 %','sub'],
+['Résultat net part du groupe','1,02 Md€ · ≈ 4,0 %','tot']]))}
+<p>Entre 10 % et 4 %, où passe l'argent ? Dans les intérêts de la dette des autoroutes, dans l'impôt, et dans la part d'APRR qui revient à l'autre actionnaire.</p>
+<p>Pour comparer, la marge nette de Schneider est d'environ 10,4 % (4 163 m€ ÷ 40 152 m€).</p>
+${memo([`Résultat opérationnel = performance du métier, avant dette et impôts.`,`Charges fixes = levier opérationnel : le résultat amplifie les variations du CA.`,`Résultat net part du groupe = ce qui revient vraiment à l'actionnaire.`])}`}
+],
+quiz:[
+{q:`Quelle ligne mesure le mieux la rentabilité du métier, indépendamment de la dette et des impôts ?`,o:[`Le chiffre d'affaires`,`Le résultat opérationnel`,`Le résultat net`,`Le dividende`],a:1,e:`Le résultat opérationnel s'arrête avant les intérêts et l'impôt. Il compare des métiers sans être brouillé par la façon dont ils sont financés.`},
+{q:`Schneider : EBITA ajusté de 7 520 m€ pour un CA de 40 152 m€. Marge ?`,o:[`≈ 5,3 %`,`≈ 53 %`,`≈ 18,7 %`,`≈ 1,9 %`],a:2,e:`7 520 ÷ 40 152 = 0,187, soit 18,7 %. Pour 100 € de ventes, Schneider dégage 18,70 € de résultat opérationnel ajusté.`},
+{q:`Chez Eiffage, la marge opérationnelle est d'environ 10 % et la marge nette d'environ 4 %. Lequel de ces éléments n'explique pas l'écart ?`,o:[`Les intérêts de la dette`,`L'impôt sur les sociétés`,`La part d'APRR qui revient à l'autre actionnaire`,`Le coût des matériaux de chantier`],a:3,e:`Le coût des matériaux est déjà déduit avant le résultat opérationnel. L'écart entre marge opérationnelle et marge nette vient de ce qui se trouve dessous : intérêts, impôt, minoritaires.`},
+{q:`Le CA du Fournil baisse de 10 %, ses charges fixes restent identiques. Son résultat net :`,o:[`Baisse d'environ 10 %`,`Baisse d'environ 50 %`,`Reste stable`,`Baisse d'environ 5 %`],a:1,e:`Avec 450 000 € de CA, la marge brute tombe à 270 000 € et le résultat net à 21 000 €, contre 43 500 € : −52 %. C'est le levier opérationnel.`},
+{q:`« Résultat net part du groupe » désigne :`,o:[`Le bénéfice qui revient aux actionnaires de la société cotée`,`Le bénéfice des seules filiales détenues à 100 %`,`Le bénéfice avant impôt`,`Le bénéfice versé en dividendes`],a:0,e:`On retire du résultat consolidé la part qui revient aux autres actionnaires des filiales. Ce qui reste appartient aux actionnaires de la société cotée.`}
+]});
+
+/* ===================== CHAPITRE 4 ===================== */
+CH.push({id:'c4',num:4,minutes:20,title:`Le BNPA et les bénéfices « ajustés »`,
+sections:[
+{t:`Ramener le bénéfice à une action`,h:`
+<p class="lead">Le résultat net est le bénéfice de toute l'entreprise. Toi, tu possèdes des actions : il faut donc ramener ce bénéfice à une action.</p>
+${formula(`BNPA = Résultat net part du groupe ÷ Nombre moyen d'actions`,`Fournil : 43 500 € ÷ 10 000 = 4,35 € par action`)}
+${def(`<b>BNPA</b> (bénéfice net par action) : la part du bénéfice annuel qui revient à une action. En anglais <i>EPS</i> (<i>earnings per share</i>) ; on lit aussi BPA.`)}
+${real(FGR,`<p>Eiffage 2025 : 1 022 m€ de résultat net part du groupe, environ 92,8 millions d'actions, soit un BNPA de 11,01 €. Une action achetée 99 € te donne droit à 11,01 € de bénéfice annuel.</p>`)}
+<p>Pourquoi raisonner par action plutôt qu'en bénéfice total ? Parce que le nombre d'actions change, et ce changement peut créer ou détruire de la valeur pour toi.</p>`},
+{t:`Rachats d'actions et dilution`,h:`
+<p>Une entreprise peut racheter ses propres actions en bourse puis les annuler. Il reste moins de parts, donc chaque part reçoit une plus grosse portion du bénéfice.</p>
+${fournil(`<p>Le Fournil rachète 1 000 de ses 10 000 actions à des associés qui voulaient vendre, et les annule. Bénéfice inchangé : 43 500 €. Nouveau BNPA : 43 500 ÷ 9 000 = 4,83 €. Le BNPA progresse de 11 % sans que la boulangerie vende un croissant de plus.</p>`)}
+${real(SU,`<p>Schneider a annoncé en décembre 2025 un programme de rachat d'actions de 2,5 à 3,5 Md€ d'ici 2030. Au cours actuel, cela représente environ 2 % de son capital.</p>`)}
+<p>L'inverse s'appelle la <b>dilution</b> : l'entreprise crée de nouvelles actions (augmentation de capital, actions gratuites pour les salariés, acquisition payée en actions). Le bénéfice se partage entre plus de parts et le BNPA baisse.</p>
+${trap(`Un rachat d'actions ne profite à l'actionnaire que si l'action est rachetée à un prix raisonnable. Racheter des actions très chères détruit de la valeur, même si le BNPA monte.`)}`},
+{t:`BNPA publié et BNPA ajusté`,h:`
+<p>Les groupes cotés européens publient leurs comptes selon les normes <b>IFRS</b>, qui sont obligatoires. On obtient le BNPA « publié » ou « IFRS ».</p>
+<p>La plupart publient aussi un BNPA <b>ajusté</b>, calculé selon leurs propres règles, qui exclut des éléments jugés non récurrents ou non représentatifs :</p>
+<ul class="list"><li>l'amortissement des brevets et technologies achetés lors d'acquisitions ;</li><li>les dépréciations, quand un actif perd brutalement de sa valeur ;</li><li>les coûts de restructuration ;</li><li>les plus ou moins-values de cession.</li></ul>
+${tbl(['2025','BNPA publié','BNPA ajusté','Écart'],[
+[`${SAN}`,'6,40 €','7,83 € « des activités »','+22 %'],
+[`${SU}`,'≈ 7,4 € (calculé)','8,59 €','+16 %'],
+[`${FGR}`,'11,01 €','pas d\'ajusté mis en avant','–']],[1,3])}
+<p class="note">Schneider : BNPA publié estimé en divisant le résultat net part du groupe (4 163 m€) par environ 562 millions d'actions. Le chiffre exact figure dans le DEU.</p>
+${real(SAN,`<p>Au seul 4e trimestre 2025, Sanofi affiche un BNPA IFRS de −0,66 € et un BNPA des activités de +1,53 €. Une perte d'un côté, un bénéfice de l'autre, pour le même trimestre. L'écart signale une grosse charge exceptionnelle, probablement une dépréciation. Je ne suis pas sûr de sa nature exacte : vérifie dans le communiqué du 29 janvier 2026.</p>`)}`},
+{t:`Le débat sur l'ajusté`,h:`
+<p>Les deux camps ont des arguments sérieux.</p>
+<div class="pc"><div><p class="bh"><span class="tag">Pour l'ajusté</span></p><p>Il montre la performance récurrente, celle qui se répétera l'an prochain. Une restructuration ou une cession ponctuelle brouille la lecture.</p></div><div><p class="bh"><span class="tag">Contre</span></p><p>Une dépréciation, c'est un investissement raté : l'argent est réellement perdu. L'amortissement d'un brevet acheté 9 Md$ est un coût économique bien réel. Et c'est l'entreprise qui choisit ce qu'elle exclut.</p></div></div>
+<p>Ma règle : regarde les deux, et surveille l'écart dans le temps. Si une entreprise exclut des « charges exceptionnelles » chaque année, elles ne sont pas exceptionnelles. Le vrai bénéfice se rapproche alors du publié.</p>
+<p>Pour comparer deux entreprises, utilise le même type de BNPA pour les deux, en vérifiant que leurs définitions sont proches.</p>`},
+{t:`Un premier aperçu du PER`,h:`
+<p>Le ratio le plus célèbre de la bourse découle directement du BNPA. On le détaillera au module 2, mais tu as déjà de quoi le calculer.</p>
+${formula(`PER = Cours ÷ BNPA`,`Le nombre d'années de bénéfices actuels que tu paies en achetant l'action.`)}
+${tbl(['','Cours','PER sur BNPA ajusté','PER sur BNPA publié'],[
+[`${SAN}`,'72 €','9,2','11,3'],
+[`${SU}`,'255 €','29,7','≈ 34'],
+[`${FGR}`,'99 €','9,0','9,0']],[1,2,3])}
+<p>Quand tu lis « Sanofi se paie 9 fois ses bénéfices », c'est le chiffre le plus flatteur, calculé sur le BNPA des activités. Sur le BNPA publié, c'est plutôt 11. Ni l'un ni l'autre n'est faux, mais il faut savoir lequel on regarde.</p>
+<p>Et Schneider ? Le marché paie environ 30 fois ses bénéfices, trois fois plus que Sanofi. Ce n'est pas forcément trop cher : le marché attend une forte croissance de ces bénéfices. Le module 2 porte là-dessus.</p>
+${memo([`BNPA = résultat net part du groupe ÷ nombre d'actions.`,`Rachats d'actions : le BNPA monte. Dilution : il baisse.`,`Toujours comparer publié et ajusté, et le même type de BNPA entre deux entreprises.`])}`}
+],
+quiz:[
+{q:`Résultat net part du groupe : 1 022 m€. Nombre d'actions : 92,8 millions. BNPA ?`,o:[`≈ 1,10 €`,`≈ 110 €`,`≈ 0,11 €`,`≈ 11,01 €`],a:3,e:`1 022 ÷ 92,8 = 11,01 €. C'est le BNPA 2025 d'Eiffage.`},
+{q:`Une entreprise rachète et annule 10 % de ses actions. Son résultat net ne change pas. Son BNPA :`,o:[`Ne change pas`,`Augmente d'environ 11 %`,`Augmente d'exactement 10 %`,`Baisse de 10 %`],a:1,e:`Il reste 90 % des actions. Nouveau BNPA = ancien BNPA ÷ 0,9, soit × 1,111 : +11 %. Le piège était le « +10 % ».`},
+{q:`Le BNPA « des activités » de Sanofi (7,83 €) dépasse son BNPA IFRS (6,40 €). Pourquoi ?`,o:[`Il inclut des revenus futurs`,`Il est calculé avec plus d'actions`,`Il exclut notamment l'amortissement des brevets acquis et des charges exceptionnelles`,`Il est calculé avant les dépenses de R&D`],a:2,e:`Le BNPA ajusté retire des charges que la direction juge non représentatives, en particulier l'amortissement des actifs achetés lors d'acquisitions et les dépréciations.`},
+{q:`Une société exclut des « coûts de restructuration » de son BNPA ajusté depuis huit ans d'affilée. Ta lecture ?`,o:[`Ces coûts sont en réalité récurrents : l'ajusté flatte la réalité`,`L'entreprise est très bien gérée`,`Il faut ignorer le BNPA publié`,`C'est imposé par les normes IFRS`],a:0,e:`Une charge qui revient chaque année fait partie du coût normal de l'activité. Dans ce cas, le BNPA publié décrit mieux la réalité.`},
+{q:`Cours 72 €, BNPA 7,83 €. PER ?`,o:[`≈ 0,11`,`≈ 9,2`,`≈ 79,8`,`≈ 64`],a:1,e:`72 ÷ 7,83 = 9,2. En achetant l'action, tu paies environ 9 années de bénéfices actuels.`}
+]});
+
+/* ===================== CHAPITRE 5 ===================== */
+CH.push({id:'c5',num:5,minutes:20,title:`Amortissements, EBITDA et EBITA`,
+sections:[
+{t:`L'amortissement`,h:`
+<p class="lead">Quand une entreprise achète un équipement qui va servir dix ans, elle ne le passe pas en charge d'un coup. Elle étale son coût sur sa durée d'utilisation.</p>
+${fournil(`<p>Le Fournil possède pour 180 000 € de fours, de vitrines et de chambres froides, utilisables environ 10 ans. Chaque année, il enregistre 18 000 € d'amortissement, soit un dixième du coût.</p>`)}
+${def(`<b>Amortissement</b> : charge annuelle qui répartit le coût d'un investissement sur sa durée d'utilisation. Elle ne correspond à aucune sortie d'argent l'année où on l'enregistre : le cash est sorti au moment de l'achat.`)}
+<p>On amortit les actifs physiques (machines, bâtiments, camions) et aussi les actifs immatériels (brevets, logiciels, droit d'exploiter une autoroute).</p>
+<p>L'amortissement a un sens économique : un four qui a servi cinq ans vaut moins qu'un four neuf. L'amortissement mesure cette usure.</p>`},
+{t:`La dépréciation`,h:`
+<p>Parfois, un actif perd sa valeur d'un coup, pas progressivement. On enregistre alors une <b>dépréciation</b> : une charge exceptionnelle, souvent énorme, qui ramène l'actif à sa valeur réelle.</p>
+${box('real','Exemple type',`<p>Un cas classique dans ton secteur : un laboratoire rachète une biotech plusieurs milliards pour un médicament en développement. Le prix payé est inscrit à l'actif. Si l'essai de phase 3 échoue, cet actif ne vaut presque plus rien : le labo enregistre une dépréciation de plusieurs milliards.</p>`)}
+<p>Trois points à retenir :</p>
+<ul class="list"><li>La dépréciation fait chuter le résultat net de l'année, parfois jusqu'à la perte.</li><li>Elle ne fait sortir aucun cash ce jour-là : l'argent était parti au moment du rachat.</li><li>Elle est exclue des résultats ajustés. Mais elle signale une vraie perte : de l'argent des actionnaires a été mal investi.</li></ul>`},
+{t:`L'EBITDA`,h:`
+${formula(`EBITDA = Résultat opérationnel + Amortissements et dépréciations`,`Fournil : 62 000 + 18 000 = 80 000 €`)}
+${def(`<b>EBITDA</b> (<i>earnings before interest, taxes, depreciation and amortization</i>) : le résultat avant intérêts, impôts, dépréciations et amortissements. Proche de l'<b>EBE</b> (excédent brut d'exploitation) des comptes français.`)}
+<p>Pourquoi les analystes l'utilisent autant :</p>
+<ul class="list"><li>Il permet de comparer des entreprises qui amortissent sur des durées différentes, ou qui sont plus ou moins endettées.</li><li>C'est une approximation du cash généré par l'activité, avant investissements.</li><li>Il sert de base à deux ratios clés : la dette nette rapportée à l'EBITDA (chapitre 7) et la valeur d'entreprise rapportée à l'EBITDA (module 2).</li></ul>`},
+{t:`La limite de l'EBITDA`,h:`
+<p>L'EBITDA fait comme si les investissements n'existaient pas. Or les fours du Fournil devront être remplacés. Pour simplement rester au même niveau, la boulangerie doit dépenser en moyenne 18 000 € par an en équipements. Cet argent n'est pas disponible pour l'actionnaire.</p>
+<p>Plus une entreprise doit investir lourdement et en permanence pour maintenir son activité, plus l'EBITDA surestime ce qui reste réellement. C'est le cas des opérateurs télécoms, de l'industrie lourde, des concessions.</p>
+${trap(`Warren Buffett et Charlie Munger ont souvent critiqué l'EBITDA, en substance parce qu'il oublie que les machines s'usent et qu'il faut les remplacer. Quand une entreprise ne communique que sur son EBITDA, regarde ce qu'elle dépense en investissements.`)}
+${real(FGR,`<p>Les autoroutes d'Eiffage génèrent un EBITDA très élevé. Mais une concession a une fin : le contrat d'APRR arrive à échéance vers 2035-2036 (à vérifier), et l'autoroute revient alors à l'État. L'amortissement du droit d'exploiter reflète cette valeur qui s'éteint un peu chaque année. Ignorer cet amortissement revient à oublier que l'actif disparaît.</p>`)}`},
+{t:`L'EBITA de Schneider`,h:`
+<p>Entre l'EBIT et l'EBITDA, il existe une version intermédiaire : l'<b>EBITA</b>. On réintègre seulement l'amortissement des actifs immatériels issus d'acquisitions (le « A »), mais on garde l'amortissement des usines et des machines.</p>
+<div class="ladder"><div class="lad-row"><b>EBIT</b><span>résultat opérationnel</span></div><div class="lad-op">+ amortissement des actifs immatériels acquis</div><div class="lad-row"><b>EBITA</b><span>l'indicateur de Schneider</span></div><div class="lad-op">+ amortissement des usines, machines et autres actifs</div><div class="lad-row"><b>EBITDA</b><span>avant tout amortissement</span></div></div>
+<p>Pourquoi Schneider choisit-il l'EBITA ? Le groupe a fait de grosses acquisitions dans le logiciel, comme AVEVA. Le prix payé crée chaque année des amortissements comptables qui ne reflètent pas l'usure de ses usines. L'EBITA montre la marge du métier sans ce bruit, tout en gardant le coût réel des équipements.</p>
+${real(SU,`<p>EBITA ajusté 2025 : 7 520 m€, soit 18,7 % du CA. C'est l'indicateur de rentabilité que Schneider met en avant, et celui sur lequel il fixe ses objectifs : +10 % à +15 % de croissance organique visés en 2026.</p>`)}
+${memo([`Amortissement = coût d'un investissement étalé dans le temps, sans cash cette année-là.`,`EBITDA = EBIT + amortissements. Utile pour comparer, trompeur si l'entreprise doit beaucoup investir.`,`Pour une même entreprise : EBIT ≤ EBITA ≤ EBITDA.`])}`}
+],
+quiz:[
+{q:`Le Fournil : résultat opérationnel de 62 000 €, amortissements de 18 000 €. EBITDA ?`,o:[`44 000 €`,`62 000 €`,`80 000 €`,`18 000 €`],a:2,e:`EBITDA = résultat opérationnel + amortissements = 62 000 + 18 000 = 80 000 €.`},
+{q:`L'année où le Fournil enregistre 18 000 € d'amortissement, combien d'argent sort de sa caisse pour cette charge ?`,o:[`0 €`,`18 000 €`,`180 000 €`,`1 800 €`],a:0,e:`L'amortissement est une charge sans sortie de cash. L'argent est sorti au moment de l'achat des équipements.`},
+{q:`Pour quelle entreprise l'EBITDA est-il le plus trompeur ?`,o:[`Un éditeur de logiciels qui investit peu`,`Un opérateur télécom qui doit renouveler ses réseaux en permanence`,`Une société de conseil`,`Un cabinet d'avocats`],a:1,e:`L'EBITDA ignore les investissements. Plus ils sont lourds et permanents, plus l'EBITDA surestime l'argent réellement disponible.`},
+{q:`Un labo rachète une biotech 9 Md$. Le médicament échoue en phase 3. Conséquence comptable ?`,o:[`Aucune, l'argent est déjà dépensé`,`Une sortie de cash de 9 Md$ le jour de l'échec`,`Une hausse de l'EBITDA`,`Une dépréciation : forte charge au compte de résultat, sans sortie de cash ce jour-là`],a:3,e:`L'actif inscrit au bilan ne vaut plus grand-chose : on le déprécie. Le résultat chute, mais le cash était parti au moment du rachat.`},
+{q:`Pour une même entreprise, quel classement est correct ?`,o:[`EBITDA ≤ EBITA ≤ EBIT`,`EBIT ≤ EBITA ≤ EBITDA`,`EBITA ≤ EBIT ≤ EBITDA`,`Les trois sont toujours égaux`],a:1,e:`On part de l'EBIT et on rajoute des amortissements : d'abord ceux des actifs acquis (EBITA), puis tous les autres (EBITDA).`}
+]});
+
+/* ===================== CHAPITRE 6 ===================== */
+CH.push({id:'c6',num:6,minutes:25,title:`Le bilan (1) : ce que l'entreprise possède et doit`,
+sections:[
+{t:`L'équation du bilan`,h:`
+<p class="lead">Le bilan est la photo du patrimoine de l'entreprise à une date précise. Il repose sur une égalité qui tombe toujours juste.</p>
+${formula(`Actif = Capitaux propres + Dettes`,`Ce que l'entreprise possède = ce qui appartient aux actionnaires + ce qu'elle doit aux autres`)}
+<p>Transposé à toi : un appartement de 300 000 € et 20 000 € d'épargne, soit 320 000 € d'actif. Il te reste 180 000 € de crédit. Ce qui t'appartient vraiment, ta situation nette, vaut 140 000 €. Pour une entreprise, cette situation nette s'appelle les <b>capitaux propres</b>.</p>
+<p>L'actif montre <b>à quoi</b> sert l'argent. Le passif, c'est-à-dire capitaux propres et dettes, montre <b>d'où</b> il vient.</p>`},
+{t:`Le bilan du Fournil`,h:`
+${fournil(`<p>Bilan au 31 décembre, en euros :</p>`+stmt([
+['Actif','','hd'],
+['Équipements (fours, vitrines, chambres froides)','180 000'],
+['Fonds de commerce (goodwill)','60 000'],
+['Stocks (farine, beurre, chocolat)','10 000'],
+['Créances clients (l\'hôtel)','20 000'],
+['Trésorerie','30 000'],
+['Total actif','300 000','tot'],
+['Passif','','hd'],
+['Capitaux propres','200 000'],
+['Emprunt bancaire','80 000'],
+['Dettes fournisseurs (le meunier)','20 000'],
+['Total passif','300 000','tot']]))}
+<p>Les deux totaux sont égaux. C'est toujours le cas.</p>
+<p>Classement : en haut de l'actif, ce qui reste longtemps (l'<b>actif immobilisé</b>) ; en bas, ce qui tourne vite (l'<b>actif circulant</b> : stocks, créances, trésorerie). Au passif, on distingue les dettes à plus d'un an de celles à moins d'un an.</p>`},
+{t:`L'actif, ligne par ligne`,h:`
+<ul class="list">
+<li><b>Immobilisations corporelles</b> : ce qu'on peut toucher. Usines, machines, bâtiments, camions.</li>
+<li><b>Immobilisations incorporelles</b> : brevets, marques, logiciels, droit d'exploiter une autoroute.</li>
+<li><b>Goodwill</b> (écart d'acquisition) : voir ci-dessous.</li>
+<li><b>Stocks</b> : matières premières, produits en cours de fabrication, produits finis.</li>
+<li><b>Créances clients</b> : ce que les clients doivent encore pour des ventes déjà réalisées.</li>
+<li><b>Trésorerie</b> : l'argent disponible, sur des comptes ou des placements très liquides.</li>
+</ul>
+<h3>Le goodwill</h3>
+${fournil(`<p>Le Fournil rachète la boulangerie d'à côté 100 000 €. Ses fours, son stock et sa caisse valent 40 000 € en comptabilité. Pourquoi payer 60 000 € de plus ? Pour sa clientèle, son emplacement, sa réputation. Ces 60 000 € sont inscrits à l'actif sous le nom de goodwill.</p>`)}
+${def(`<b>Goodwill</b> : différence entre le prix payé pour racheter une entreprise et la valeur comptable de ses actifs nets. En IFRS, il n'est pas amorti mais testé chaque année : si l'acquisition déçoit, on le déprécie.`)}
+${real(SAN,`<p>Sanofi s'est construit à coups d'acquisitions : Genzyme en 2011, Bioverativ et Ablynx en 2018, Provention Bio en 2023, Blueprint Medicines en 2025 pour environ 9 Md$. Une grande partie de son actif n'est donc pas faite d'usines, mais de prix payés pour des entreprises et des brevets. Tu verras au chapitre 10 pourquoi cela pèse sur sa rentabilité apparente.</p>`)}`},
+{t:`Le passif`,h:`
+<ul class="list"><li><b>Capitaux propres</b> : l'argent apporté par les actionnaires (à la création et lors des augmentations de capital), plus les bénéfices passés qui n'ont pas été distribués, appelés réserves.</li><li><b>Dettes financières</b> : emprunts bancaires et obligations. Sanofi, Schneider et Eiffage empruntent surtout en émettant des obligations, achetées par des investisseurs.</li><li><b>Dettes d'exploitation</b> : fournisseurs pas encore payés, impôts et charges sociales à verser.</li></ul>
+${real(SAN,`<p>Capitaux propres de Sanofi au 31 décembre 2025 : 71,7 Md€, contre 77,9 Md€ un an plus tôt. Ils peuvent baisser malgré un bénéfice : dividendes et rachats d'actions supérieurs au résultat comptable, effets de change, sortie d'Opella (l'ancienne branche santé grand public). Je ne peux pas te donner la répartition exacte : elle est dans le DEU.</p>`)}`},
+{t:`Le BFR, l'argent bloqué dans l'activité`,h:`
+${formula(`BFR = Stocks + Créances clients − Dettes fournisseurs`,`Fournil : 10 000 + 20 000 − 20 000 = 10 000 €`)}
+${def(`<b>Besoin en fonds de roulement (BFR)</b> : l'argent immobilisé dans le cycle d'exploitation, entre le moment où l'on paie ses fournisseurs et celui où l'on encaisse ses clients.`)}
+<p>Le Fournil a 10 000 € coincés : de la farine en stock et l'hôtel qui paie tard, en partie compensés par le meunier qui attend lui aussi d'être payé.</p>
+<p>Quand le BFR augmente, il absorbe du cash. Quand il baisse, il en libère. C'est le principal pont entre bénéfice et trésorerie : on le retrouve au chapitre 8.</p>
+${real(FGR,`<p>Dans le BTP, les clients versent souvent des acomptes au lancement des chantiers. Le BFR des grands groupes de construction est fréquemment négatif : ce sont les clients qui financent une partie de l'activité. Vérifie dans le DEU d'Eiffage si c'est son cas.</p>`)}`},
+{t:`Valeur comptable et valeur de marché`,h:`
+<p>Les capitaux propres de Sanofi valent 71,7 Md€ dans ses comptes. En bourse, Sanofi vaut environ 86 Md€. D'où vient l'écart ?</p>
+<p>La comptabilité enregistre surtout des coûts historiques : ce qu'on a payé, moins l'usure. Le marché, lui, valorise ce que l'entreprise va gagner demain. Une marque, un savoir-faire, un médicament découvert en interne n'apparaissent presque pas au bilan, alors qu'ils peuvent valoir des fortunes.</p>
+<p>Le rapport entre les deux s'appelle le <b>price-to-book</b> : 86 ÷ 71,7 ≈ 1,2 pour Sanofi. On l'étudiera au module 2. Retiens dès maintenant qu'un price-to-book bas ne veut pas dire « pas cher », ni un price-to-book élevé « trop cher ».</p>
+${memo([`Actif = capitaux propres + dettes, toujours.`,`Goodwill = prix payé au-delà de la valeur comptable d'une acquisition.`,`BFR = stocks + créances − fournisseurs : l'argent coincé dans l'activité.`])}`}
+],
+quiz:[
+{q:`Actif total 300 000 €, dettes 100 000 €. Capitaux propres ?`,o:[`400 000 €`,`200 000 €`,`100 000 €`,`300 000 €`],a:1,e:`Actif = capitaux propres + dettes, donc capitaux propres = 300 000 − 100 000 = 200 000 €.`},
+{q:`Le goodwill apparaît quand :`,o:[`Une entreprise fait un bénéfice exceptionnel`,`Une entreprise émet de nouvelles actions`,`Une entreprise en rachète une autre plus cher que la valeur comptable de ses actifs nets`,`Une entreprise rembourse sa dette`],a:2,e:`Le goodwill mesure ce qu'on a payé en plus des actifs comptables : clientèle, marque, savoir-faire, synergies espérées.`},
+{q:`Stocks 10 000 €, créances clients 20 000 €, dettes fournisseurs 20 000 €. BFR ?`,o:[`10 000 €`,`50 000 €`,`30 000 €`,`0 €`],a:0,e:`BFR = 10 000 + 20 000 − 20 000 = 10 000 €.`},
+{q:`Les créances clients, ce sont :`,o:[`L'argent que l'entreprise doit à ses clients`,`Les ventes de l'année prochaine`,`Des prêts accordés par les banques`,`L'argent que les clients doivent encore à l'entreprise`],a:3,e:`Une créance client naît d'une vente déjà enregistrée mais pas encore encaissée. Elle se trouve à l'actif.`},
+{q:`Capitaux propres de Sanofi : 71,7 Md€. Capitalisation : ≈ 86 Md€. Que dire ?`,o:[`Sanofi est surévaluée de 14 Md€`,`Il y a forcément une erreur`,`Le marché valorise les bénéfices futurs, la comptabilité des coûts historiques : les deux n'ont pas à coïncider`,`Sanofi devrait racheter toutes ses actions`],a:2,e:`Valeur comptable et valeur de marché mesurent deux choses différentes. Leur rapport (price-to-book) est un indicateur parmi d'autres, pas un verdict.`}
+]});
+
+/* ===================== CHAPITRE 7 ===================== */
+CH.push({id:'c7',num:7,minutes:25,title:`Le bilan (2) : la dette`,
+sections:[
+{t:`Dette brute, trésorerie, dette nette`,h:`
+<p class="lead">Une entreprise peut avoir beaucoup de dettes et beaucoup de cash en même temps. Ce qui compte, c'est la différence.</p>
+${formula(`Dette nette = Dettes financières − Trésorerie`,`Fournil : 80 000 − 30 000 = 50 000 €`)}
+${real(SAN,stmt([
+['Au 31/12/2025, source Sanofi','','hd'],
+['Dette financière brute','18 702 m€'],
+['Trésorerie et équivalents','(7 694 m€)','neg'],
+['Dette nette','11 008 m€','tot']])+`<p>Un an plus tôt, elle était de 8 772 m€ : +2,2 Md€ sur l'année.</p>`)}
+${def(`Une <b>dette nette négative</b> signifie que l'entreprise a plus de cash que de dettes financières. On parle alors de <b>trésorerie nette</b>. C'est le cas de nombreuses grandes entreprises technologiques américaines.`)}`},
+{t:`Le ratio clé : dette nette / EBITDA`,h:`
+${formula(`Levier = Dette nette ÷ EBITDA`,`En combien d'années d'EBITDA l'entreprise pourrait rembourser sa dette nette. Fournil : 50 000 ÷ 80 000 = 0,6`)}
+${tbl(['Levier','Lecture pour une entreprise industrielle classique'],[
+['moins de 1','<span class="chip ok">Confortable</span>'],
+['1 à 2,5','<span class="chip ok">Sain</span>'],
+['2,5 à 4','<span class="chip warn">À surveiller</span>'],
+['plus de 4','<span class="chip ko">Tendu</span>']],[0])}
+<p class="note">Repères usuels, pas des règles. Les concessions et les services publics (eau, électricité) supportent des niveaux plus élevés, car leurs revenus sont très prévisibles.</p>
+${tbl(['Fin 2025','Dette nette','Repère','Lecture'],[
+[`${SAN}`,'11,0 Md€','moins de 1 fois l\'EBITDA (estimation)','Confortable'],
+[`${SU}`,'≈ 15 Md€ (à vérifier)','≈ 1,7 fois l\'EBITDA (site boursier)','Sain'],
+[`${FGR}`,'8,5 Md€','≈ 3,3 fois le résultat opérationnel courant','Élevé en apparence, porté par les autoroutes']],[1])}
+<p class="note">Sanofi ne publie pas d'EBITDA : estimation à partir de données de marché. Schneider : chiffre d'agrégateur, définition non vérifiée ; la hausse vient notamment du rachat des 35 % restants de sa filiale indienne pour 5,5 Md€ en 2025. Eiffage : dette hors loyers, rapportée au résultat opérationnel courant faute d'EBITDA dans le communiqué ; rapporté à l'EBITDA, le levier serait plus bas.</p>`},
+{t:`Pourquoi la dette amplifie tout`,h:`
+${fournil(`<p>Deux boulangeries identiques font chacune 62 000 € de résultat opérationnel. A n'a pas de dette. B a emprunté 300 000 € à 5 %, soit 15 000 € d'intérêts par an. Impôt : 25 %.</p>`+tbl(['','A, sans dette','B, endettée'],[
+['Année normale : résultat net','46 500 €','35 250 €'],
+['Mauvaise année, résultat opérationnel −50 %','23 250 €','12 000 €'],
+['Variation du résultat net','<span class="down">−50 %</span>','<span class="down">−66 %</span>']],[1,2]))}
+<p>Les intérêts sont une charge fixe : ils ne baissent pas quand l'activité baisse. La dette ajoute donc un second levier, le <b>levier financier</b>, par-dessus le levier opérationnel du chapitre 3. Il joue aussi dans l'autre sens : en bonne année, l'actionnaire de B gagne proportionnellement plus.</p>
+${def(`<b>Levier financier</b> : effet amplificateur de la dette sur le résultat de l'actionnaire, à la hausse comme à la baisse.`)}
+<p>Deuxième risque : le refinancement. Une entreprise rembourse rarement sa dette, elle la renouvelle. Si les taux ont monté entre-temps, la nouvelle dette coûte plus cher. On verra ce lien avec les taux dans le module macro.</p>`},
+{t:`Le cas Eiffage : une dette qui s'éteint`,h:`
+${real(FGR,`<p>La dette nette d'Eiffage (8,5 Md€ fin 2025, hors loyers) est surtout portée par ses concessions autoroutières. Elle a baissé de 0,9 Md€ en 2025.</p>`)}
+<p>Une dette d'autoroute n'est pas une dette industrielle. Elle est remboursée par les péages, des revenus réguliers qui dépendent peu de la conjoncture. C'est pour ça que les concessions peuvent s'endetter davantage.</p>
+<p>La contrepartie : la concession a une date de fin. La dette doit être remboursée avant que l'autoroute revienne à l'État, vers 2035-2036 pour APRR (à vérifier). Une bonne partie du cash des autoroutes sert donc à rembourser, pas à enrichir l'actionnaire.</p>
+<p>Autre détail utile : fin juin 2026, la dette nette d'Eiffage est remontée à 9,4 Md€. C'est saisonnier (versement du dividende, rythme des chantiers), et elle reste en baisse de plus de 0,5 Md€ sur un an. Compare toujours une dette à la même date d'une année sur l'autre.</p>`},
+{t:`Gearing et dettes de loyers`,h:`
+${formula(`Gearing = Dette nette ÷ Capitaux propres`,`Sanofi fin 2025 : 11 008 ÷ 71 710 = 15,4 %`)}
+<p>Le gearing compare la dette à l'argent des actionnaires. Moins utilisé que le levier sur EBITDA, il reste un repère simple de solidité du bilan.</p>
+<h3>Les dettes de loyers (IFRS 16)</h3>
+<p>Depuis 2019, la norme IFRS 16 oblige à inscrire au bilan, sous forme de dette, les loyers futurs des bureaux, entrepôts et véhicules loués. Certaines entreprises incluent ces dettes dans leur dette nette, d'autres non. Sanofi et Eiffage publient leur dette nette hors loyers.</p>
+<p>C'est probablement une partie de l'écart vu au chapitre 1 entre les 11,0 Md€ publiés par Sanofi et les 15,3 Md€ d'un site boursier.</p>
+${memo([`Dette nette = dettes financières − trésorerie.`,`Dette nette / EBITDA : sous 2,5 c'est sain, au-dessus de 4 c'est tendu, à adapter au secteur.`,`La dette amplifie les bonnes et les mauvaises années pour l'actionnaire.`])}`}
+],
+quiz:[
+{q:`Dette financière brute 18,7 Md€, trésorerie 7,7 Md€. Dette nette ?`,o:[`26,4 Md€`,`11,0 Md€`,`7,7 Md€`,`2,4 Md€`],a:1,e:`18,7 − 7,7 = 11,0 Md€. C'est la dette nette de Sanofi fin 2025.`},
+{q:`Une dette nette négative signifie que :`,o:[`L'entreprise est en faillite`,`L'entreprise a remboursé ses fournisseurs`,`Les capitaux propres sont négatifs`,`L'entreprise a plus de trésorerie que de dettes financières`],a:3,e:`Trésorerie supérieure aux dettes financières : on parle de trésorerie nette. C'est une position très solide.`},
+{q:`Dette nette 6 Md€, EBITDA 1,5 Md€, entreprise industrielle. Levier et lecture ?`,o:[`0,25 : très confortable`,`4 : tendu`,`9 : catastrophique`,`4 : confortable`],a:1,e:`6 ÷ 1,5 = 4. Pour une industrielle classique, 4 fois l'EBITDA est un niveau tendu.`},
+{q:`Pourquoi une société d'autoroutes peut-elle porter plus de dette qu'un fabricant de voitures ?`,o:[`Ses revenus de péage sont réguliers et peu sensibles à la conjoncture`,`Elle ne paie pas d'intérêts`,`L'État garantit toujours sa dette`,`Elle n'a pas d'actionnaires`],a:0,e:`Des revenus prévisibles permettent de supporter plus de dette sans risque de défaut. Un constructeur automobile, très cyclique, ne le peut pas.`},
+{q:`Deux entreprises identiques, l'une très endettée. Leur résultat opérationnel baisse de 50 %. Le résultat net de l'endettée :`,o:[`Baisse de moins de 50 %`,`Baisse d'exactement 50 %`,`Baisse de plus de 50 %`,`Ne bouge pas`],a:2,e:`Les intérêts sont fixes : ils pèsent proportionnellement plus quand le résultat baisse. C'est le levier financier.`}
+]});
+
+/* ===================== CHAPITRE 8 ===================== */
+CH.push({id:'c8',num:8,minutes:25,title:`Le tableau des flux de trésorerie`,
+sections:[
+{t:`Trois blocs`,h:`
+<p class="lead">Le tableau des flux raconte où l'argent est réellement allé pendant l'année. C'est le document le plus difficile à maquiller.</p>
+<div class="trio">
+<div class="trio-i"><p class="trio-k">Bloc 1</p><p class="trio-m">Exploitation</p><p>Le cash produit par l'activité courante : ventes encaissées, salaires et fournisseurs payés, impôts versés.</p></div>
+<div class="trio-i"><p class="trio-k">Bloc 2</p><p class="trio-m">Investissement</p><p>Achats d'équipements (capex), acquisitions, et en sens inverse les cessions.</p></div>
+<div class="trio-i"><p class="trio-k">Bloc 3</p><p class="trio-m">Financement</p><p>Emprunts reçus, remboursements, dividendes versés, rachats d'actions.</p></div>
+</div>
+<p>La somme des trois donne la variation de la trésorerie entre le bilan de début d'année et celui de fin d'année.</p>
+${def(`<b>Capex</b> (<i>capital expenditure</i>) : dépenses d'investissement dans des actifs durables, comme des usines, des machines, des logiciels ou des réseaux.`)}`},
+{t:`Du résultat net au cash d'exploitation`,h:`
+<p>La méthode la plus courante part du résultat net et le corrige de tout ce qui n'est pas du cash :</p>
+<ol class="list"><li>On rajoute les amortissements et dépréciations : des charges sans sortie d'argent.</li><li>On retire la hausse du BFR : de l'argent coincé dans les stocks ou chez les clients. Une baisse du BFR, au contraire, s'ajoute.</li></ol>
+${fournil(`<p>Tableau des flux de l'année, en euros :</p>`+stmt([
+['Résultat net','43 500'],
+['Amortissements','18 000'],
+['Hausse des créances clients (l\'hôtel paie plus tard)','(12 000)','neg'],
+['Hausse des stocks','(3 000)','neg'],
+['Hausse des dettes fournisseurs (le meunier attend)','5 000'],
+['Flux d\'exploitation','51 500','sub'],
+['Achat d\'un nouveau four','(30 000)','neg'],
+['Flux d\'investissement','(30 000)','sub'],
+['Dividendes versés','(20 000)','neg'],
+['Remboursement d\'emprunt','(10 000)','neg'],
+['Flux de financement','(30 000)','sub'],
+['Variation de la trésorerie','(8 500)','tot']]))}
+<p>Le Fournil a gagné 43 500 €, et pourtant sa trésorerie a baissé de 8 500 €. Ce n'est pas inquiétant ici : il a acheté un four et versé un dividende. Mais le bénéfice seul ne racontait pas cette histoire.</p>`},
+{t:`Le free cash flow`,h:`
+${formula(`Free cash flow = Flux d'exploitation − Capex`,`Fournil : 51 500 − 30 000 = 21 500 €`)}
+${def(`<b>Free cash flow (FCF)</b>, ou cash-flow libre : l'argent qui reste une fois l'activité financée et les investissements nécessaires payés. Il peut servir à rembourser la dette, verser des dividendes, racheter des actions ou faire des acquisitions.`)}
+${trap(`Le FCF n'est pas défini par les normes IFRS. Chaque entreprise a sa propre formule, et Sanofi le précise noir sur blanc dans ses communiqués. Avant de comparer deux FCF, lis les deux définitions.`)}
+<p>Un ratio très parlant : la <b>conversion</b>, c'est-à-dire FCF ÷ résultat net. Elle dit quelle part du bénéfice se transforme en argent disponible. Le Fournil : 21 500 ÷ 43 500 ≈ 49 %, faible cette année à cause du four neuf.</p>`},
+{t:`Les trois entreprises`,h:`
+${tbl(['2025','Free cash flow','Résultat net','Conversion'],[
+[`${SAN}`,'8 089 m€ (+35,8 %)','≈ 7,8 Md€ (IFRS)','≈ 104 %'],
+[`${SU}`,'4 635 m€ (+10 %)','4 163 m€','111 %'],
+[`${FGR}`,'2 105 m€ (−0,5 Md€)','1 022 m€','≈ 206 %']],[1,2,3])}
+<p class="note">Résultat net part du groupe. Sanofi : estimation à partir du BNPA IFRS.</p>
+<p><b>Schneider</b> transforme chaque euro de bénéfice en 1,11 € de cash libre, un record pour le groupe. C'est un excellent signe de qualité : les bénéfices sont réels et encaissés. Le groupe vise une conversion proche de 100 % jusqu'en 2030.</p>
+<p><b>Sanofi</b> génère environ 8 Md€ de cash libre, un peu plus que son bénéfice publié, alourdi par des charges sans cash (amortissement des brevets achetés, dépréciations).</p>
+<p><b>Eiffage</b> affiche 206 %, mais attention aux périmètres. Le FCF est consolidé : il inclut 100 % du cash d'APRR et ses très gros amortissements. Le résultat net est part du groupe : il n'inclut qu'environ la moitié d'APRR. Comparer les deux, c'est comparer des choses différentes.</p>`},
+{t:`Ce que l'entreprise fait de son cash`,h:`
+<p>Une entreprise a quatre usages possibles pour son cash. Ce qu'elle choisit s'appelle l'<b>allocation du capital</b>, l'une des responsabilités majeures d'une direction.</p>
+<ol class="list"><li><b>Réinvestir</b> dans son activité : capex, R&amp;D.</li><li><b>Acheter</b> d'autres entreprises.</li><li><b>Rembourser</b> sa dette.</li><li><b>Rendre</b> aux actionnaires : dividendes et rachats d'actions.</li></ol>
+${tbl(['','Ce qui ressort de 2025'],[
+[`${SAN}`,'Dividende de 4,12 € par action, acquisition de Blueprint Medicines'],
+[`${SU}`,'Dividende de 4,20 € (16e hausse consécutive), rachat d\'actions de 2,5 à 3,5 Md€ prévu d\'ici 2030, rachat de 35 % de sa filiale indienne'],
+[`${FGR}`,'Dividende de 4,80 €, environ 0,8 Md€ d\'acquisitions, dette nette en baisse de 0,9 Md€']])}
+<h3>Le rendement du dividende</h3>
+${formula(`Rendement = Dividende annuel ÷ Cours`,`Sanofi : 4,12 ÷ 72 = 5,7 % · Eiffage : 4,80 ÷ 99 = 4,8 % · Schneider : 4,20 ÷ 255 = 1,6 %`)}
+<p>Un rendement élevé n'est pas forcément une bonne nouvelle : il monte mécaniquement quand le cours baisse. Vérifie toujours que le dividende est couvert par le free cash flow.</p>
+<p>Dernier ratio, approfondi au module 2 : le <b>FCF yield</b>, soit FCF ÷ capitalisation. Sanofi : 8,1 ÷ 86 ≈ 9,4 %. Schneider : 4,6 ÷ 143 ≈ 3,2 %. Pour Eiffage, le calcul brut donne environ 23 %, mais il n'est pas comparable, à cause des minoritaires d'APRR.</p>
+${memo([`Flux d'exploitation = résultat net + amortissements − hausse du BFR.`,`FCF = flux d'exploitation − capex. Chaque entreprise a sa définition.`,`Conversion FCF ÷ résultat net durablement proche de 100 % : signe de qualité.`])}`}
+],
+quiz:[
+{q:`Résultat net 100, amortissements 30, hausse du BFR 20. Flux d'exploitation ?`,o:[`150`,`110`,`90`,`130`],a:1,e:`100 + 30 − 20 = 110. Les amortissements s'ajoutent (charge sans cash), la hausse du BFR se retire (cash immobilisé).`},
+{q:`Flux d'exploitation 110, capex 40. Free cash flow ?`,o:[`150`,`40`,`70`,`110`],a:2,e:`FCF = 110 − 40 = 70.`},
+{q:`Les dettes fournisseurs augmentent fortement. Effet sur le flux d'exploitation de l'année ?`,o:[`Il augmente`,`Il baisse`,`Aucun effet`,`Il devient négatif`],a:0,e:`Payer ses fournisseurs plus tard garde du cash dans l'entreprise. C'est un effet ponctuel : il faudra bien les payer.`},
+{q:`Schneider affiche une conversion FCF / résultat net de 111 %. Cela signifie :`,o:[`Son résultat net est surestimé`,`Son cash libre dépasse son bénéfice : les bénéfices sont bien encaissés`,`Elle s'est endettée pour payer ses dividendes`,`Elle a vendu des usines`],a:1,e:`Une conversion supérieure à 100 % indique des bénéfices de bonne qualité, transformés en cash.`},
+{q:`Pourquoi la conversion d'Eiffage (≈ 206 %) n'est-elle pas directement comparable ?`,o:[`Eiffage ne publie pas de FCF`,`Le FCF est faux`,`Eiffage n'a pas de dette`,`Le FCF consolidé inclut 100 % d'APRR, le résultat net part du groupe environ la moitié`],a:3,e:`Numérateur et dénominateur n'ont pas le même périmètre. Les gros amortissements des concessions jouent aussi.`},
+{q:`Eiffage verse 4,80 € de dividende, l'action cote 99 €. Rendement ?`,o:[`≈ 4,8 %`,`≈ 20,6 %`,`≈ 48 %`,`≈ 0,48 %`],a:0,e:`4,80 ÷ 99 = 0,048, soit 4,8 %.`}
+]});
+
+/* ===================== CHAPITRE 9 ===================== */
+CH.push({id:'c9',num:9,minutes:20,title:`Bénéfice ou cash : repérer les signaux`,
+sections:[
+{t:`Corriger une idée reçue`,h:`
+<p class="lead">Lors du diagnostic, tu as proposé que la R&amp;D explique un bénéfice en hausse avec un cash en baisse. L'intuition était bonne (une entreprise qui investit), mais le mécanisme ne fonctionne pas.</p>
+<p>La R&amp;D est une charge payée l'année même : salaires des chercheurs, coûts des essais cliniques. Elle réduit le résultat net et le cash en même temps, d'un montant proche. Elle ne crée donc pas d'écart entre les deux.</p>
+<p>Ce qui crée un écart, ce sont les éléments qui touchent l'un sans toucher l'autre : les investissements étalés (capex), les décalages de paiement (BFR) et les gains ou pertes sans cash.</p>`},
+{t:`Le tableau des écarts`,h:`
+<p>Situation classique : le résultat net monte, le free cash flow baisse. Voici les causes possibles, de la plus saine à la plus inquiétante.</p>
+${tbl(['Cause','Ce qui se passe','Lecture'],[
+['Capex en hausse','L\'entreprise construit des usines, des data centers','<span class="chip ok">Sain si rentable</span>'],
+['Impôts ou fournisseurs payés plus tôt','Simple décalage de calendrier','<span class="chip">Neutre</span>'],
+['Stocks qui gonflent','On produit plus qu\'on ne vend','<span class="chip warn">À creuser</span> préparation d\'un lancement ou invendus ?'],
+['Créances qui gonflent plus vite que le CA','Ventes enregistrées mais pas encaissées','<span class="chip ko">Alerte</span>'],
+['Gain comptable sans cash','Plus-value de réévaluation, produit exceptionnel','<span class="chip ko">Bénéfice de faible qualité</span>']])}`},
+{t:`La saisonnalité : Schneider en 2025`,h:`
+${real(SU,`<p>Au 1er semestre 2025, Schneider publie un résultat net de 1 913 m€ (+2 %) et un free cash flow de 474 m€, en baisse de 47 %. Sur six mois, le bénéfice ne se transforme presque pas en cash.</p>`)}
+<p>Panique ? Non. La direction maintient sa prévision de cash pour l'année. Sur l'année complète, le FCF atteint 4 635 m€, un record, grâce à un fort rattrapage au second semestre.</p>
+<p>Explication : le BFR est saisonnier. Les industriels constituent des stocks et accumulent des créances au premier semestre, puis encaissent massivement en fin d'année.</p>
+${trap(`Ne juge jamais le cash sur un semestre isolé. Compare sur 12 mois glissants, ou le même semestre d'une année sur l'autre.`)}`},
+{t:`Deux ratios d'alerte`,h:`
+<h3>Le délai de paiement des clients</h3>
+${formula(`Délai clients (en jours) = Créances clients ÷ CA × 365`,`Fournil : 20 000 ÷ 500 000 × 365 ≈ 15 jours`)}
+<p>Si ce délai passe de 60 à 80 jours d'une année à l'autre, soit les clients paient plus tard, soit l'entreprise a « poussé » des ventes en fin d'année avec des conditions de paiement généreuses pour gonfler son CA. Dans les deux cas, il faut comprendre. En anglais : <i>DSO</i>, <i>days sales outstanding</i>.</p>
+<h3>La conversion sur plusieurs années</h3>
+<p>Une année avec une conversion FCF ÷ résultat net faible n'est pas grave. Une conversion durablement inférieure à 70-80 %, sans gros programme d'investissement pour l'expliquer, l'est davantage : elle suggère que les bénéfices affichés ne se transforment pas en argent.</p>`},
+{t:`Un cas d'école : Wirecard`,h:`
+<p>Wirecard, société allemande de paiements entrée au DAX en 2018, affichait une croissance spectaculaire de ses bénéfices. En juin 2020, elle reconnaît que 1,9 Md€ de trésorerie inscrits à son bilan n'existent probablement pas. Dépôt de bilan dans la foulée, l'action perd presque toute sa valeur.</p>
+<p>Les signaux étaient lisibles avec ce que tu viens d'apprendre : des flux d'exploitation faibles par rapport aux bénéfices annoncés, et des créances qui grossissaient année après année. Des journalistes et des investisseurs l'avaient signalé dès 2019.</p>
+<p>La leçon n'est pas que chaque écart cache une fraude. C'est que le tableau des flux est le document où la réalité finit par apparaître.</p>
+${memo([`La R&amp;D réduit bénéfice et cash ensemble : elle ne crée pas d'écart.`,`Écarts sains : capex, décalages. Inquiétants : créances qui gonflent, gains sans cash.`,`Juger le cash sur 12 mois, et la conversion sur plusieurs années.`])}`}
+],
+quiz:[
+{q:`La R&amp;D de Sanofi augmente de 1 Md€. Effet principal ?`,o:[`Le bénéfice baisse, le cash ne bouge pas`,`Le cash baisse, le bénéfice ne bouge pas`,`Le bénéfice et le cash baissent d'un montant proche`,`Aucun effet, la R&D est un investissement`],a:2,e:`La R&D est une charge payée dans l'année : elle pèse sur le résultat et sur le cash en même temps.`},
+{q:`Le CA progresse de 5 %, les créances clients de 30 %. Ta lecture ?`,o:[`Signal d'alerte : les ventes sont de moins en moins bien encaissées`,`Très bon signe de croissance`,`Aucune importance`,`L'entreprise rembourse sa dette`],a:0,e:`Des créances qui grossissent bien plus vite que les ventes signifient que les clients paient plus tard, ou que des ventes ont été gonflées. À creuser.`},
+{q:`Schneider : FCF du 1er semestre −47 %, résultat net +2 %. Bonne réaction ?`,o:[`Vendre immédiatement`,`Vérifier la saisonnalité et juger sur l'année : le FCF annuel 2025 est un record`,`Ignorer totalement le cash`,`Conclure à une fraude`],a:1,e:`Le BFR des industriels est saisonnier. Sur l'année, Schneider a dégagé 4 635 m€ de FCF, un record.`},
+{q:`Résultat net +20 %, FCF −30 %, parce que l'entreprise construit trois usines. Lecture ?`,o:[`Alerte rouge`,`Fraude probable`,`Plutôt neutre, voire sain, si ces usines sont rentables`,`Le résultat net est faux`],a:2,e:`Les capex font baisser le FCF aujourd'hui pour préparer la croissance de demain. La question devient : ces investissements rapporteront-ils plus qu'ils ne coûtent ? (chapitre 10).`},
+{q:`Créances clients 50 m€, CA 365 m€. Délai moyen de paiement des clients ?`,o:[`7 jours`,`50 jours`,`365 jours`,`730 jours`],a:1,e:`50 ÷ 365 × 365 = 50 jours.`}
+]});
+
+/* ===================== CHAPITRE 10 ===================== */
+CH.push({id:'c10',num:10,minutes:25,title:`Rentabilité : ROE et ROIC`,
+sections:[
+{t:`Le bénéfice ne suffit pas`,h:`
+<p class="lead">Deux boulangeries gagnent chacune 50 000 € par an. La première a eu besoin de 100 000 € pour démarrer, la seconde de 1 000 000 €. Laquelle est la meilleure affaire ?</p>
+<p>La première, évidemment : elle rapporte 50 % par an sur l'argent engagé, la seconde 5 %. Avec 5 %, autant laisser l'argent sur un placement sans risque.</p>
+<p>Un bénéfice ne veut rien dire tant qu'on ne le compare pas au capital qu'il a fallu pour le produire. C'est l'objet des deux ratios de ce chapitre.</p>`},
+{t:`Le ROE`,h:`
+${formula(`ROE = Résultat net ÷ Capitaux propres`,`Fournil : 43 500 ÷ 200 000 = 21,8 %`)}
+${def(`<b>ROE</b> (<i>return on equity</i>, rentabilité des capitaux propres) : ce que l'entreprise rapporte chaque année sur l'argent de ses actionnaires.`)}
+${real(SAN,`<p>Sanofi 2025 : ≈ 7,8 Md€ ÷ 71,7 Md€ ≈ 11 %, sur la base du résultat net IFRS. Calcul approximatif : le résultat exact part du groupe figure dans le DEU.</p>`)}
+${trap(`La dette gonfle le ROE. Si une entreprise emprunte pour racheter ses actions, ses capitaux propres baissent et son ROE monte, sans que son métier soit devenu meilleur. Un ROE de 30 % peut cacher un bilan fragile : regarde toujours la dette à côté.`)}`},
+{t:`Le ROIC`,h:`
+${formula(`ROIC = Résultat opérationnel après impôt ÷ Capital investi`,`Capital investi = Capitaux propres + Dette nette`)}
+${def(`<b>ROIC</b> (<i>return on invested capital</i>) : ce que rapporte chaque euro investi dans l'entreprise, qu'il vienne des actionnaires ou des prêteurs. Le résultat opérationnel après impôt s'appelle aussi <b>NOPAT</b>.`)}
+${fournil(stmt([
+['Résultat opérationnel','62 000'],
+['Impôt théorique à 25 %','(15 500)','neg'],
+['NOPAT','46 500','sub'],
+['Capitaux propres','200 000'],
+['Dette nette','50 000'],
+['Capital investi','250 000','sub'],
+['ROIC = 46 500 ÷ 250 000','18,6 %','tot']]))}
+<p>Le ROIC est neutre vis-à-vis du financement : qu'une entreprise soit financée par dette ou par actions, il mesure la qualité du métier lui-même. C'est pour ça que les investisseurs de long terme le préfèrent au ROE.</p>`},
+{t:`À quoi comparer le ROIC`,h:`
+<p>Ceux qui financent l'entreprise exigent un rendement minimum. Les prêteurs veulent leurs intérêts ; les actionnaires veulent mieux qu'un placement sans risque, puisqu'ils prennent plus de risque. Ce rendement minimum moyen s'appelle le <b>coût du capital</b>, ou WACC (<i>weighted average cost of capital</i>).</p>
+<p>Pour une grande entreprise européenne, on l'estime souvent entre 6 et 9 % par an. Ce n'est pas un chiffre publié : c'est une estimation, qui dépend des taux d'intérêt et du risque de l'entreprise, et les analystes ne sont pas tous d'accord entre eux.</p>
+${tbl(['Situation','Conséquence'],[
+['<span class="chip ok">ROIC &gt; coût du capital</span>','Chaque euro réinvesti crée de la valeur. La croissance enrichit l\'actionnaire.'],
+['<span class="chip ko">ROIC &lt; coût du capital</span>','Chaque euro réinvesti détruit de la valeur. Plus l\'entreprise grossit, plus elle appauvrit l\'actionnaire.']])}
+<p>Analogie : tu empruntes à 5 % pour placer à 3 %. Plus tu le fais en grand, plus tu perds.</p>`},
+{t:`Les trois entreprises`,h:`
+${real(SU,`<p>Schneider vise un ROCE de 15 à 20 % (objectif présenté en décembre 2025). Le ROCE est un très proche cousin du ROIC. C'est nettement au-dessus de son coût du capital : un euro investi dans un nouveau produit pour data centers rapporte bien plus qu'il ne coûte.</p>`)}
+${real(SAN,`<p>Le ROIC de Sanofi paraît modeste. En approximant avec le résultat net des activités (≈ 9,5 Md€) rapporté à un capital investi d'environ 83 Md€ (71,7 + 11,0), on obtient de l'ordre de 11 %. Calcul grossier, à prendre comme un ordre de grandeur.</p><p>La raison : des décennies d'acquisitions ont gonflé le capital investi via le goodwill. Sans le goodwill, le métier de base, vendre un médicament breveté, est beaucoup plus rentable. Les analystes calculent souvent les deux : avec goodwill, on juge la direction qui a payé ces acquisitions ; sans, on juge le business.</p>`)}
+${real(FGR,`<p>Pour une concession, le ROIC dépend fortement du temps qui reste. Une autoroute très rentable qui revient à l'État dans une dizaine d'années ne vaut pas une activité rentable sans date de fin. C'est l'une des raisons pour lesquelles le marché valorise Eiffage avec prudence.</p>`)}`},
+{t:`ROIC et réinvestissement`,h:`
+<p>Les entreprises qui font les meilleures actions sur 20 ans combinent deux choses : un ROIC élevé <b>et</b> la possibilité de réinvestir beaucoup à ce taux.</p>
+${tbl(['','Entreprise A','Entreprise B'],[
+['ROIC','25 %','12 %'],
+['Bénéfice réinvestissable','presque rien, marché saturé','100 % pendant 15 ans'],
+['Ce qui se passe','Elle distribue son cash : dividendes, rachats','Son capital investi grossit chaque année au rythme de 12 %']])}
+<p>À long terme, B peut créer davantage de valeur que A, à une condition : que ses 12 % restent supérieurs au coût du capital. Si B gagnait 6 % pour un coût du capital de 8 %, tout réinvestir serait une catastrophe.</p>
+<p>A n'est pas une mauvaise entreprise pour autant : distribuer intelligemment un cash abondant crée aussi de la valeur. Mais elle ne fera pas boule de neige.</p>
+${memo([`ROE = résultat net ÷ capitaux propres. Gonflé par la dette.`,`ROIC = résultat opérationnel après impôt ÷ (capitaux propres + dette nette).`,`ROIC &gt; coût du capital : la croissance crée de la valeur. En dessous, elle en détruit.`])}`}
+],
+quiz:[
+{q:`Résultat net 10 M€, capitaux propres 50 M€. ROE ?`,o:[`5 %`,`20 %`,`50 %`,`2 %`],a:1,e:`10 ÷ 50 = 20 %.`},
+{q:`Résultat opérationnel après impôt 30, capitaux propres 150, dette nette 50. ROIC ?`,o:[`20 %`,`10 %`,`15 %`,`60 %`],a:2,e:`Capital investi = 150 + 50 = 200. ROIC = 30 ÷ 200 = 15 %.`},
+{q:`ROIC 6 %, coût du capital 8 %, et l'entreprise croît très vite. Conclusion ?`,o:[`Elle détruit de la valeur, et la croissance aggrave le problème`,`Elle crée beaucoup de valeur`,`La croissance compense le faible ROIC`,`Impossible de conclure sans le PER`],a:0,e:`Chaque euro investi rapporte moins qu'il ne coûte. Plus elle investit pour croître, plus elle détruit de valeur.`},
+{q:`Pourquoi un ROE de 30 % doit-il te pousser à vérifier la dette ?`,o:[`Un ROE élevé est toujours une fraude`,`La dette augmente le chiffre d'affaires`,`Le ROE n'existe pas en IFRS`,`La dette réduit les capitaux propres et gonfle mécaniquement le ROE`],a:3,e:`Moins de capitaux propres pour le même bénéfice, c'est un ROE plus haut, sans que le métier soit meilleur.`},
+{q:`Pourquoi le ROIC de Sanofi paraît-il modeste ?`,o:[`Ses médicaments sont peu rentables`,`Les acquisitions passées gonflent le capital investi via le goodwill`,`Sanofi n'a pas de dette`,`Son chiffre d'affaires baisse`],a:1,e:`Le goodwill accumulé par les acquisitions augmente le dénominateur. Le business de base est plus rentable que ce que montre le ROIC global.`}
+]});
+
+/* ===================== CHAPITRE 11 ===================== */
+CH.push({id:'c11',num:11,minutes:25,title:`Synthèse : bonne entreprise ou bonne action ?`,
+sections:[
+{t:`La fiche des trois`,h:`
+<p class="lead">Tu as maintenant tous les outils pour lire ce tableau. Prends le temps de le parcourir ligne par ligne.</p>
+${tbl(['Indicateur',SAN,SU,FGR],[
+['Cours au 18/10/2026','72 €','255 €','99 €'],
+['Capitalisation','≈ 86 Md€','≈ 143 Md€','≈ 9,2 Md€'],
+['Chiffre d\'affaires 2025','43,6 Md€','40,2 Md€','25,3 Md€'],
+['Croissance hors change et périmètre','+9,9 %','+8,9 %','+4,8 %'],
+['Marge opérationnelle','n. d.','18,7 %','≈ 10 %'],
+['Résultat net part du groupe','≈ 7,8 Md€','4,16 Md€','1,02 Md€'],
+['BNPA ajusté','7,83 €','8,59 €','11,01 € (publié)'],
+['PER','9,2','29,7','9,0'],
+['Free cash flow','8,09 Md€','4,64 Md€','2,11 Md€ (consolidé)'],
+['FCF ÷ capitalisation','≈ 9,4 %','≈ 3,2 %','non comparable'],
+['Dette nette','11,0 Md€','≈ 15 Md€ (à vérifier)','8,5 Md€'],
+['Dividende 2025','4,12 €','4,20 €','4,80 €'],
+['Rendement du dividende','5,7 %','1,6 %','4,8 %']],[1,2,3])}
+<p class="note">Exercice 2025 sauf le cours. n. d. : non retenu ici, à lire dans le communiqué de Sanofi. Sources en bas du sommaire.</p>`},
+{t:`Le paradoxe`,h:`
+<p>Si tu classes ces trois entreprises par qualité, Schneider arrive probablement en tête : marge de 18,7 %, cash supérieur au bénéfice, ROCE visé de 15 à 20 %, croissance tirée par les data centers et l'électrification.</p>
+<p>Si tu les classes par prix, Schneider est de loin la plus chère : environ 30 fois ses bénéfices, contre 9 pour les deux autres.</p>
+<p>Ce n'est pas une anomalie. Le marché paie la qualité et la croissance attendue. La bonne question n'est jamais « est-ce une bonne entreprise ? », mais « le prix que je paie suppose-t-il déjà que tout va bien se passer ? ».</p>
+<div class="co"><p class="bh">${SU}<b>Schneider</b></p><p>Une excellente entreprise. Le prix suppose que les bénéfices continuent de croître fortement pendant des années. Si la construction de data centers ralentit, l'entreprise restera excellente, mais l'action peut baisser, parce que le marché acceptera de payer ses bénéfices moins cher.</p></div>
+<div class="co"><p class="bh">${SAN}<b>Sanofi</b></p><p>Le marché paie environ 9 fois des bénéfices qui génèrent près de 9 % de la capitalisation en cash chaque année. Ce prix bas exprime un doute : ce cash va-t-il durer ? Dupixent pèse environ un tiers des ventes (à vérifier) et perdra son exclusivité au début des années 2030. Tout dépend de la capacité du pipeline à prendre le relais. C'est là que ton métier te donne un avantage.</p></div>
+<div class="co"><p class="bh">${FGR}<b>Eiffage</b></p><p>Environ 9 fois les bénéfices, et un cours passé d'environ 140 € en février à 99 €. Plusieurs raisons possibles : trafic automobile en baisse de 2,5 % au 1er semestre 2026, échéance des concessions autoroutières vers 2035-2036 (à vérifier), fiscalité française, croissance attendue plus modérée. Un prix bas reflète des risques. Il peut être excessif, mais il faut d'abord comprendre pourquoi il est bas.</p></div>`},
+{t:`Bonne entreprise, bonne action`,h:`
+${def(`Une <b>bonne entreprise</b> a un ROIC durablement élevé, protégé par un avantage concurrentiel. Une <b>bonne action</b>, c'est une bonne entreprise achetée à un prix qui ne suppose pas déjà la perfection.`)}
+${box('real','Cas historique',`<p>Cisco, en mars 2000, est l'une des meilleures entreprises du monde : leader des équipements internet, forte croissance, très rentable. Le marché la paie alors plus de 100 fois ses bénéfices. L'entreprise a continué de croître pendant vingt ans. L'action a mis plus de vingt ans à revoir son plus haut de 2000.</p>`)}
+<p>Le rendement d'une action vient de trois moteurs :</p>
+${formula(`Rendement ≈ Croissance du BNPA + Variation du PER + Rendement du dividende`)}
+<p>Le piège des actions de qualité, c'est le deuxième moteur. Exemple avec Schneider : si son BNPA ajusté progresse de 10 % par an pendant 5 ans, il passe de 8,59 € à 13,83 €. Si le marché paie toujours 30 fois ses bénéfices, l'action vaut environ 415 €. S'il ne paie plus que 20 fois, elle vaut environ 277 €, soit +8 % en cinq ans, plus les dividendes. Même entreprise, même croissance, deux résultats très différents.</p>
+<p>Pour Sanofi, c'est l'inverse : si le BNPA reste stable et que le PER reste à 9, l'actionnaire touche surtout le dividende, environ 5,7 % par an. Si le pipeline convainc et que le marché remonte à 12 fois les bénéfices, l'action prend 30 %.</p>`},
+{t:`Et si le cours bougeait ?`,h:`
+<p>Le bénéfice et le cash d'une entreprise ne changent pas quand son cours bouge. Ce qui change, c'est le prix que tu paies pour eux. Fais varier le cours et regarde les ratios évoluer.</p>
+<div class="widget" data-widget="prix"></div>
+<p>Exemple : si Sanofi tombait autour de 58 € (−20 %), son PER descendrait à 7,4 et son rendement monterait à 7,1 %. Plus « attractif » sur le papier, mais seulement si les bénéfices tiennent.</p>`},
+{t:`Ta méthode sur un communiqué`,h:`
+<p>Quand une entreprise que tu détiens publie ses résultats, voici l'ordre de lecture. Compte une dizaine de minutes.</p>
+<ol class="steps-check">
+<li><b>Chiffre d'affaires</b> : croissance publiée et organique. D'où vient l'écart ?</li>
+<li><b>Marge opérationnelle</b> : en hausse ou en baisse ? Pourquoi, selon la direction ?</li>
+<li><b>Résultat net et BNPA</b> : publié et ajusté. L'écart est-il habituel ?</li>
+<li><b>Free cash flow</b> et conversion : les bénéfices sont-ils encaissés ?</li>
+<li><b>Dette nette</b> : évolution sur un an, à la même date.</li>
+<li><b>Perspectives</b> : ce que la direction annonce pour l'année suivante (la « guidance »), et si elle est relevée, maintenue ou abaissée.</li>
+<li><b>Réaction du marché</b> : l'action réagit à l'écart avec les attentes des analystes, pas à l'écart avec l'an dernier. On verra le consensus au module 2.</li>
+</ol>
+${mine(SAN,`<p>Si ton stop sur Sanofi est toujours à 69,50 €, il se trouve à 3,5 % du cours actuel. Ce module te donne une autre grille : la question n'est pas le prix, c'est la thèse. Le pipeline remplacera-t-il Dupixent à temps ? Si oui, une baisse sous 70 € est une occasion. Si la thèse se casse, il faut vendre, même au-dessus du stop. On construira les critères de cette thèse ensemble dans le module consacré aux biais et à la décision.</p>`)}
+${memo([`Bonne entreprise ≠ bonne action : tout dépend du prix payé.`,`Rendement ≈ croissance du BNPA + variation du PER + dividende.`,`Un prix bas reflète des doutes : les comprendre avant de conclure.`])}`}
+],
+quiz:[
+{q:`Schneider est une excellente entreprise, payée environ 30 fois ses bénéfices. Principal risque pour l'actionnaire ?`,o:[`Une faillite à court terme`,`Que le dividende soit trop élevé`,`Que la croissance ralentisse et que le marché paie un multiple plus faible`,`Que la dette soit trop faible`],a:2,e:`Un multiple élevé suppose une croissance forte et durable. Si elle déçoit, le PER se contracte et l'action baisse, même si l'entreprise reste excellente.`},
+{q:`Le BNPA progresse de 10 % par an pendant 5 ans, mais le PER passe de 30 à 20. Hors dividendes, l'action sur 5 ans :`,o:[`Gagne environ 8 %`,`Gagne environ 61 %`,`Perd environ 33 %`,`Double`],a:0,e:`Le BNPA est multiplié par 1,61 (1,1 puissance 5). Le PER est multiplié par 0,67. 1,61 × 0,67 ≈ 1,08, soit +8 %.`},
+{q:`Sanofi génère en cash libre environ 9 % de sa capitalisation chaque année. Ce que le marché exprime :`,o:[`Que Sanofi est surévaluée`,`Que Sanofi va faire faillite`,`Rien, c'est le niveau normal du marché`,`Qu'il doute de la durabilité de ce cash`],a:3,e:`Un FCF yield élevé signifie un prix bas par rapport au cash actuel. Le marché anticipe que ce cash pourrait baisser, ici avec la perte d'exclusivité de Dupixent.`},
+{q:`Eiffage cote 9 fois ses bénéfices, en baisse de près de 30 % depuis février. Quelle conclusion tient ?`,o:[`C'est forcément une affaire`,`Il faut identifier les raisons de la baisse avant de conclure`,`C'est forcément une entreprise en déclin`,`Le PER bas prouve que les comptes sont faux`],a:1,e:`Un PER bas peut signaler une opportunité ou un piège (une value trap). Seule l'analyse des raisons permet de trancher.`},
+{q:`Les trois moteurs du rendement d'une action sont :`,o:[`La croissance du BNPA, la variation du PER et le dividende`,`Le CA, la dette et le cours`,`Le cours, le volume et la volatilité`,`La marge brute, l'EBITDA et le goodwill`],a:0,e:`Rendement ≈ croissance du BNPA + variation du multiple + dividende. Le deuxième moteur est celui qu'on oublie le plus souvent.`}
+]});
+
+/* ===================== EXAMEN FINAL ===================== */
+FINAL.push(
+{q:`200 millions d'actions cotent 30 €. Capitalisation ?`,o:[`600 M€`,`6 Md€`,`60 Md€`,`230 M€`],a:1,e:`200 M × 30 € = 6 000 M€ = 6 Md€.`},
+{q:`CA +12 % publié, +3 % organique. D'où vient surtout la croissance ?`,o:[`Des volumes vendus`,`D'une hausse des prix`,`D'une baisse des coûts`,`Des acquisitions et/ou des devises`],a:3,e:`L'organique exclut devises et périmètre. Les 9 points d'écart viennent donc d'acquisitions ou d'effets de change favorables.`},
+{q:`CA 80 M€, coût des ventes 52 M€. Taux de marge brute ?`,o:[`65 %`,`28 %`,`35 %`,`52 %`],a:2,e:`(80 − 52) ÷ 80 = 28 ÷ 80 = 35 %.`},
+{q:`Résultat opérationnel 40, intérêts 10, impôt 25 %. Résultat net ?`,o:[`22,5`,`30`,`40`,`7,5`],a:0,e:`40 − 10 = 30 avant impôt. 30 × 0,75 = 22,5.`},
+{q:`Résultat net part du groupe 600 M€, 150 millions d'actions. BNPA ?`,o:[`0,25 €`,`40 €`,`4 €`,`90 €`],a:2,e:`600 ÷ 150 = 4 €.`},
+{q:`Cours 60 €, BNPA 4 €. PER ?`,o:[`240`,`15`,`6,7`,`24`],a:1,e:`60 ÷ 4 = 15.`},
+{q:`Résultat opérationnel 120, amortissements 80. EBITDA ?`,o:[`40`,`120`,`200`,`80`],a:2,e:`120 + 80 = 200.`},
+{q:`Laquelle de ces charges n'entraîne aucune sortie de cash l'année où elle est enregistrée ?`,o:[`Les salaires`,`Les achats de matières premières`,`Les intérêts de la dette`,`L'amortissement d'une machine`],a:3,e:`L'amortissement étale un achat passé. Le cash est sorti au moment de l'achat.`},
+{q:`Actif total 1 000, capitaux propres 400. Total des dettes ?`,o:[`1 400`,`600`,`400`,`2,5`],a:1,e:`Actif = capitaux propres + dettes, donc dettes = 1 000 − 400 = 600.`},
+{q:`Une entreprise en rachète une autre 500 M€. Les actifs nets de la cible valent 300 M€ en comptabilité. Goodwill ?`,o:[`800 M€`,`300 M€`,`200 M€`,`0`],a:2,e:`500 − 300 = 200 M€.`},
+{q:`Dette financière 900, trésorerie 300, EBITDA 300. Dette nette, levier et lecture ?`,o:[`600 et 2 fois : sain`,`1 200 et 4 fois : tendu`,`600 et 0,5 fois : confortable`,`300 et 1 fois : confortable`],a:0,e:`Dette nette = 900 − 300 = 600. Levier = 600 ÷ 300 = 2. Sain pour une entreprise classique.`},
+{q:`Résultat net 50, amortissements 20, BFR en baisse de 10. Flux d'exploitation ?`,o:[`60`,`40`,`70`,`80`],a:3,e:`50 + 20 + 10 = 80. Une baisse du BFR libère du cash : elle s'ajoute.`},
+{q:`Flux d'exploitation 80, capex 30. Free cash flow ?`,o:[`110`,`50`,`30`,`2,7`],a:1,e:`80 − 30 = 50.`},
+{q:`FCF et résultat net égaux à 50 chaque année depuis cinq ans. Lecture ?`,o:[`Conversion de 100 % : les bénéfices sont bien encaissés`,`Alerte sur la qualité des bénéfices`,`L'entreprise n'investit pas`,`Impossible à interpréter`],a:0,e:`Une conversion stable autour de 100 % est un signe de bénéfices de bonne qualité.`},
+{q:`Résultat opérationnel 100, impôt 25 %, capitaux propres 500, dette nette 250. ROIC ?`,o:[`20 %`,`13,3 %`,`10 %`,`15 %`],a:2,e:`(100 × 0,75) ÷ (500 + 250) = 75 ÷ 750 = 10 %.`},
+{q:`ROIC 10 %, coût du capital 8 %. L'entreprise réinvestit tout son bénéfice. Elle :`,o:[`Détruit de la valeur`,`Crée de la valeur`,`Est neutre`,`Doit s'endetter`],a:1,e:`Chaque euro réinvesti rapporte 10 % pour un coût de 8 % : la croissance crée de la valeur.`},
+{q:`Deux entreprises identiques au niveau opérationnel, l'une sans dette, l'autre très endettée. En bonne année :`,o:[`L'actionnaire de l'endettée gagne proportionnellement plus`,`Les deux actionnaires gagnent autant`,`L'actionnaire de celle sans dette gagne proportionnellement plus`,`L'endettée fait forcément faillite`],a:0,e:`Le levier financier amplifie dans les deux sens : gains plus forts en bonne année, pertes plus fortes en mauvaise année.`},
+{q:`Une entreprise publie chaque année un BNPA ajusté 40 % au-dessus de son BNPA IFRS. Que fais-tu ?`,o:[`Tu utilises seulement l'ajusté`,`Tu examines ce qui est exclu, et tu traites les charges récurrentes comme de vrais coûts`,`Tu fais la moyenne des deux`,`Tu ignores les deux`],a:1,e:`Un écart important et permanent signale que des coûts récurrents sont présentés comme exceptionnels.`},
+{q:`CA +4 %, résultat net +15 %, créances clients +35 %, FCF −20 %. Lecture ?`,o:[`Excellente année`,`Effet de change`,`Rien à signaler`,`Signal d'alerte : bénéfices mal encaissés, à creuser`],a:3,e:`Des créances qui explosent et un cash qui baisse alors que le bénéfice monte : la qualité des bénéfices est à vérifier.`},
+{q:`Une entreprise remarquable cote 60 fois ses bénéfices. Quelle affirmation est la plus juste ?`,o:[`C'est forcément un bon placement, la qualité finit toujours par payer`,`C'est forcément une bulle`,`Le prix suppose une croissance très forte : si elle déçoit, l'action peut baisser même si l'entreprise reste excellente`,`Le PER n'a aucune importance pour une entreprise de qualité`],a:2,e:`Bonne entreprise ≠ bonne action. Un multiple très élevé laisse peu de marge à la déception.`}
+);
+
+/* ===================== LEXIQUE ===================== */
+GLOSS.push(
+[`Action`,`Titre de propriété représentant une fraction du capital d'une entreprise.`,0],
+[`Capitalisation boursière`,`Cours × nombre d'actions : le prix de toute l'entreprise en bourse.`,0],
+[`Point de base (pb)`,`0,01 point de pourcentage. +50 pb = +0,5 point.`,0],
+[`Compte de résultat`,`Le film de l'année : ventes, charges et bénéfice comptable.`,1],
+[`Bilan`,`La photo à une date : ce que l'entreprise possède (actif) et doit (passif).`,1],
+[`Tableau des flux de trésorerie`,`Le relevé bancaire : entrées et sorties réelles de cash.`,1],
+[`Comptabilité d'engagement`,`Enregistrer produits et charges quand ils sont gagnés ou consommés, pas quand ils sont payés.`,1],
+[`Comptes consolidés`,`Comptes d'un groupe présentés comme si la mère et ses filiales formaient une seule entreprise.`,1],
+[`DEU`,`Document d'enregistrement universel : le rapport annuel complet d'une société cotée.`,1],
+[`Chiffre d'affaires (CA)`,`Total des ventes de l'année, hors taxes. En anglais : revenue, sales.`,2],
+[`Croissance organique`,`Croissance hors effets de change et d'acquisitions ou cessions, dite aussi à périmètre et change constants (pcc).`,2],
+[`Taux de change constants (TCC)`,`Croissance recalculée sans l'effet des variations de devises.`,2],
+[`Marge brute`,`CA − coût des ventes. Révèle le modèle économique.`,2],
+[`Pricing power`,`Capacité à augmenter ses prix sans perdre de clients.`,2],
+[`SG&amp;A`,`Frais commerciaux, généraux et administratifs.`,3],
+[`Résultat opérationnel (EBIT)`,`Ce que rapporte le métier, avant intérêts et impôts.`,3],
+[`Marge opérationnelle`,`Résultat opérationnel ÷ CA.`,3],
+[`Levier opérationnel`,`Effet des charges fixes : le résultat varie plus fort que le CA.`,3],
+[`Résultat net part du groupe`,`Bénéfice qui revient aux actionnaires de la société cotée.`,3],
+[`Intérêts minoritaires`,`Part du bénéfice des filiales qui revient à leurs autres actionnaires.`,3],
+[`BNPA`,`Bénéfice net par action : résultat net part du groupe ÷ nombre d'actions. En anglais : EPS.`,4],
+[`Rachat d'actions`,`L'entreprise rachète et annule ses propres actions : le BNPA augmente.`,4],
+[`Dilution`,`Création de nouvelles actions : le bénéfice se partage entre plus de parts.`,4],
+[`IFRS`,`Normes comptables obligatoires pour les groupes cotés européens.`,4],
+[`BNPA ajusté`,`BNPA calculé par l'entreprise en excluant certains éléments : amortissement d'actifs acquis, dépréciations, restructurations.`,4],
+[`PER`,`Cours ÷ BNPA : le nombre d'années de bénéfices actuels que l'on paie.`,4],
+[`Amortissement`,`Charge qui étale le coût d'un investissement sur sa durée d'utilisation, sans sortie de cash.`,5],
+[`Dépréciation`,`Charge exceptionnelle quand un actif perd brutalement de sa valeur.`,5],
+[`EBITDA`,`Résultat opérationnel + amortissements et dépréciations. Proche de l'EBE.`,5],
+[`EBITA`,`Résultat opérationnel avant amortissement des actifs immatériels acquis.`,5],
+[`Capitaux propres`,`Ce qui appartient aux actionnaires : apports + bénéfices non distribués.`,6],
+[`Goodwill`,`Prix payé pour une acquisition au-delà de la valeur comptable de ses actifs nets.`,6],
+[`BFR`,`Besoin en fonds de roulement : stocks + créances clients − dettes fournisseurs.`,6],
+[`Créances clients`,`Sommes que les clients doivent encore pour des ventes déjà réalisées.`,6],
+[`Price-to-book`,`Capitalisation ÷ capitaux propres.`,6],
+[`Dette nette`,`Dettes financières − trésorerie.`,7],
+[`Levier (dette nette / EBITDA)`,`Nombre d'années d'EBITDA nécessaires pour rembourser la dette nette.`,7],
+[`Levier financier`,`Effet amplificateur de la dette sur le résultat de l'actionnaire.`,7],
+[`Gearing`,`Dette nette ÷ capitaux propres.`,7],
+[`IFRS 16`,`Norme qui inscrit les loyers futurs au bilan sous forme de dette.`,7],
+[`Capex`,`Dépenses d'investissement dans des actifs durables.`,8],
+[`Flux d'exploitation`,`Cash produit par l'activité courante.`,8],
+[`Free cash flow (FCF)`,`Flux d'exploitation − capex : le cash disponible.`,8],
+[`Conversion`,`FCF ÷ résultat net : part du bénéfice transformée en cash.`,8],
+[`Rendement du dividende`,`Dividende annuel ÷ cours.`,8],
+[`FCF yield`,`FCF ÷ capitalisation.`,8],
+[`Allocation du capital`,`Choix de la direction entre réinvestir, acheter, rembourser et distribuer.`,8],
+[`Délai clients (DSO)`,`Créances clients ÷ CA × 365 : délai moyen de paiement des clients, en jours.`,9],
+[`ROE`,`Résultat net ÷ capitaux propres.`,10],
+[`ROIC`,`Résultat opérationnel après impôt ÷ (capitaux propres + dette nette).`,10],
+[`NOPAT`,`Résultat opérationnel après impôt.`,10],
+[`Coût du capital (WACC)`,`Rendement minimum exigé par actionnaires et prêteurs. Estimation, souvent 6 à 9 % pour une grande entreprise européenne.`,10],
+[`Guidance`,`Objectifs chiffrés annoncés par la direction pour la période suivante.`,11],
+[`Value trap`,`Action qui paraît bon marché et le reste, parce que ses bénéfices baissent.`,11]
+);
+
+/* ---------- Accueil ---------- */
+function viewHome(keep){
+  const done=CH.filter(passed).length;
+  const next=CH.find(c=>!passed(c));
+  const mins=CH.reduce((a,c)=>a+c.minutes,0)+25;
+  const hours=(Math.round(mins/30)/2).toLocaleString('fr-FR');
+  const segs=CH.map(c=>{const cls=passed(c)?'on':(state.best[c.id]!=null?'half':(state.max[c.id]!=null?'seen':''));return `<span class="seg ${cls}" title="${esc(c.title)}"></span>`;}).join('');
+  let cta;
+  if(next){const started=state.max[next.id]!=null;cta=`<a class="btn primary" href="#${next.id}">${started?'Reprendre':'Commencer'} · chapitre ${next.num}</a>`;}
+  else cta=`<a class="btn primary" href="#final">Passer l'examen final</a>`;
+  const fb=state.final;
+  const finalChip=fb==null?`<span class="chip">À faire</span>`:(fb>=15?`<span class="chip ok">Réussi ${fb}/20</span>`:`<span class="chip ko">${fb}/20 · à repasser</span>`);
+  show(`
+  <section class="hero">
+    <p class="eyebrow">Analyse fondamentale · niveau première année</p>
+    <h1>Lire une entreprise</h1>
+    <p class="lead">Les trois documents financiers, ligne par ligne, avec les comptes 2025 de Sanofi, Schneider Electric et Eiffage. Chaque chapitre se valide par un quiz, le module par un examen final.</p>
+    <div class="prog"><div class="segs" style="grid-template-columns:repeat(${CH.length},1fr)">${segs}</div>
+    <p class="prog-txt"><b>${done}</b> chapitre${done>1?'s':''} validé${done>1?'s':''} sur ${CH.length} · environ ${hours} h de travail au total</p><p class="sync-line" id="syncLine"><span class="sync-dot" aria-hidden="true"></span><span id="syncTxt"></span></p></div>
+    <div class="hero-cta">${cta}<a class="btn" href="#lexique">Lexique</a></div>
+  </section>
+  <h2 class="sec-h">Sommaire</h2>
+  <ol class="toc-list">${CH.map(rowHTML).join('')}
+    <li><a class="toc-row" href="#final"><span class="toc-num ex">Ex.</span><span class="toc-main"><span class="toc-title">Examen final</span><span class="toc-meta">20 questions sur tout le module · réussite à 15/20</span>${finalChip}</span><span class="toc-arrow" aria-hidden="true">›</span></a></li>
+  </ol>
+  <div class="foot">
+    <details><summary>Sources des chiffres</summary>
+      <ul>
+        <li>Sanofi : <a href="https://www.sanofi.com/fr/media-room/communiques-de-presse/2026/2026-01-29-06-30-00-3228191" target="_blank" rel="noopener">résultats annuels 2025</a> (29/01/2026) et <a href="https://www.sanofi.com/fr/investisseurs/dette-obligataire" target="_blank" rel="noopener">page dette obligataire</a> (dette nette au 31/12/2025).</li>
+        <li>Schneider Electric : <a href="https://echanges.dila.gouv.fr/OPENDATA/AMF/ECO/2026/02/FCECO081067_20260226.pdf" target="_blank" rel="noopener">résultats annuels 2025</a> (26/02/2026), résultats semestriels 2025 (31/07/2025), journée investisseurs (11/12/2025).</li>
+        <li>Eiffage : <a href="https://echanges.dila.gouv.fr/OPENDATA/AMF/ECO/2026/02/FCECO081044_20260225.pdf" target="_blank" rel="noopener">résultats annuels 2025</a> (25/02/2026) et résultats semestriels 2026 (26/08/2026).</li>
+        <li>Nombres d'actions, marge brute de Sanofi, dette nette de Schneider : sites de données boursières, définitions non vérifiées.</li>
+        <li>Cours au 18/10/2026 : Sanofi 72 €, Schneider 255 €, Eiffage 99 €.</li>
+        <li>Tout chiffre marqué « à vérifier » doit être contrôlé dans le document d'enregistrement universel de l'entreprise avant une décision.</li>
+      </ul>
+    </details>
+    <div class="reset-zone" id="resetZone"><span>Repartir de zéro efface tous tes scores.</span><button type="button" class="btn small" id="resetBtn">Effacer ma progression</button></div>
+  </div>`,keep);
+  CUR='home';refreshSyncLabel();
+  document.getElementById('resetBtn').addEventListener('click',()=>{
+    const z=document.getElementById('resetZone');
+    z.innerHTML=`<span>Effacer tous les scores et la progression ?</span><button type="button" class="btn small danger" id="resetYes">Oui, tout effacer</button><button type="button" class="btn small" id="resetNo">Annuler</button>`;
+    document.getElementById('resetYes').addEventListener('click',()=>{state=blank();state.resetAt=Date.now();saveState();viewHome();});
+    document.getElementById('resetNo').addEventListener('click',viewHome);
+  });
+}
+function rowHTML(c){
+  const b=state.best[c.id];let chip;
+  if(passed(c))chip=`<span class="chip ok">Validé ${b}/${c.quiz.length}</span>`;
+  else if(b!=null)chip=`<span class="chip ko">${b}/${c.quiz.length} · à refaire</span>`;
+  else if(state.max[c.id]!=null)chip=`<span class="chip go">En cours · étape ${(state.at[c.id]||0)+1}/${c.sections.length}</span>`;
+  else chip=`<span class="chip">À faire</span>`;
+  return `<li><a class="toc-row" href="#${c.id}"><span class="toc-num">${c.num}</span><span class="toc-main"><span class="toc-title">${c.title}</span><span class="toc-meta">${c.minutes} min · ${c.sections.length} étapes · quiz de ${c.quiz.length} questions</span>${chip}</span><span class="toc-arrow" aria-hidden="true">›</span></a></li>`;
+}
+
+/* ---------- Chapitre ---------- */
+function viewChapter(id,step){
+  const c=chById(id);if(!c)return viewHome();
+  const n=c.sections.length;
+  if(step==null)step=state.at[id]||0;
+  step=Math.max(0,Math.min(n-1,step));
+  state.at[id]=step;state.max[id]=Math.max(state.max[id]??-1,step);saveState();
+  const s=c.sections[step];const last=step===n-1;
+  const steps=c.sections.map((x,k)=>`<li><button type="button" class="step${k===step?' cur':''}${k<=state.max[id]&&k!==step?' seen':''}" data-step="${k}"${k===step?' aria-current="step"':''}><span class="step-n">${k+1}</span><span class="step-t">${x.t}</span></button></li>`).join('');
+  show(`<nav class="crumb"><a href="#home">← Sommaire</a></nav>
+  <header class="ch-head"><p class="eyebrow">Chapitre ${c.num} · ${c.minutes} min</p><h1>${c.title}</h1></header>
+  <ol class="steps" aria-label="Étapes du chapitre">${steps}</ol>
+  <article class="lesson"><p class="eyebrow">Étape ${step+1} sur ${n}</p><h2>${s.t}</h2>${s.h}</article>
+  <div class="pager">${step>0?`<button type="button" class="btn" data-go="${step-1}">← Précédent</button>`:''}${last?`<a class="btn primary" href="#q${c.num}">Passer le quiz · ${c.quiz.length} questions</a>`:`<button type="button" class="btn primary" data-go="${step+1}">Étape suivante →</button>`}</div>`);
+  view.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>viewChapter(id,+b.dataset.step)));
+  view.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>viewChapter(id,+b.dataset.go)));
+  const ol=view.querySelector('.steps'),cur=view.querySelector('.step.cur');
+  if(ol&&cur)ol.scrollLeft=cur.parentElement.offsetLeft-ol.clientWidth/2+cur.clientWidth/2;
+  initWidgets(view);
+}
+
+/* ---------- Quiz ---------- */
+let Q=null;
+function viewQuiz(key){
+  let qs,title,backHref,backLabel;
+  if(key==='final'){qs=FINAL;title='Examen final';backHref='#home';backLabel='Sommaire';}
+  else{const c=chById(key);if(!c)return viewHome();qs=c.quiz;title=`Quiz · chapitre ${c.num}`;backHref='#'+c.id;backLabel='Revenir au chapitre';}
+  Q={key,qs,i:0,picks:[],title,backHref,backLabel};
+  renderQ();
+}
+function renderQ(){
+  const q=Q.qs[Q.i],n=Q.qs.length;
+  const good=Q.picks.filter((p,k)=>p===Q.qs[k].a).length;
+  show(`<nav class="crumb"><a href="${Q.backHref}">← ${Q.backLabel}</a></nav>
+  <header class="q-head"><p class="eyebrow">${Q.title}</p><div class="q-count"><span>Question ${Q.i+1} sur ${n}</span><span>${good} bonne${good>1?'s':''} réponse${good>1?'s':''}</span></div><div class="bar"><span style="width:${Q.i/n*100}%"></span></div></header>
+  <section class="qcard"><p class="q-text">${q.q}</p><div class="opts">${q.o.map((o,k)=>`<button type="button" class="opt" data-k="${k}"><span class="opt-l">${'ABCD'[k]}</span><span class="opt-t">${o}</span></button>`).join('')}</div><div id="fb" aria-live="polite"></div></section>`);
+  view.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>pick(+b.dataset.k)));
+}
+function pick(k){
+  if(Q.picks[Q.i]!=null)return;
+  const q=Q.qs[Q.i],n=Q.qs.length;Q.picks[Q.i]=k;const ok=k===q.a;
+  view.querySelectorAll('.opt').forEach(b=>{const j=+b.dataset.k;b.disabled=true;if(j===q.a)b.classList.add('right');else if(j===k)b.classList.add('wrong');else b.classList.add('dim');});
+  const fb=document.getElementById('fb');
+  fb.innerHTML=`<div class="fb-box ${ok?'ok':'ko'}"><p class="fb-title">${ok?'Bonne réponse.':'Pas tout à fait. La bonne réponse est la '+'ABCD'[q.a]+'.'}</p><p>${q.e}</p></div><button type="button" class="btn primary" id="nextQ">${Q.i<n-1?'Question suivante →':'Voir mon résultat'}</button>`;
+  const nb=document.getElementById('nextQ');
+  nb.addEventListener('click',()=>{if(Q.i<n-1){Q.i++;renderQ();}else finish();});
+  nb.focus({preventScroll:true});
+  fb.scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'});
+}
+function finish(){
+  const n=Q.qs.length;const sc=Q.picks.filter((p,k)=>p===Q.qs[k].a).length;
+  let needN;
+  if(Q.key==='final'){needN=15;if(state.final==null||sc>state.final)state.final=sc;}
+  else{const c=chById(Q.key);needN=need(c);if(state.best[Q.key]==null||sc>state.best[Q.key])state.best[Q.key]=sc;}
+  saveState();
+  const ok=sc>=needN;
+  let nextBtn;
+  if(Q.key==='final')nextBtn=`<a class="btn primary" href="#home">Retour au sommaire</a>`;
+  else{const c=chById(Q.key);const nx=CH[CH.indexOf(c)+1];
+    nextBtn=ok?(nx?`<a class="btn primary" href="#${nx.id}">Chapitre ${nx.num} →</a>`:`<a class="btn primary" href="#final">Examen final →</a>`):`<a class="btn primary" href="#${c.id}">Revoir le chapitre</a>`;}
+  const msg=ok?(Q.key==='final'?'Module 1 validé. Prochaine étape : le module 2, la valorisation.':'Chapitre validé.'):`Il faut ${needN} sur ${n} pour valider. Relis les corrections ci-dessous, puis recommence.`;
+  const review=Q.qs.map((q,k)=>{const p=Q.picks[k];const g=p===q.a;return `<li class="rv ${g?'ok':'ko'}"><p class="rv-q"><span class="rv-mark">${g?'✓':'✗'}</span>${q.q}</p>${g?'':`<p class="rv-a">Ta réponse : ${q.o[p]}<br>Bonne réponse : <b>${q.o[q.a]}</b></p><p class="rv-e">${q.e}</p>`}</li>`;}).join('');
+  show(`<nav class="crumb"><a href="${Q.backHref}">← ${Q.backLabel}</a></nav>
+  <div class="result"><p class="eyebrow">${Q.title} · résultat</p><p class="score">${sc}<span>/${n}</span></p><p class="res-msg ${ok?'ok':'ko'}">${msg}</p><div class="res-btns">${nextBtn}<button type="button" class="btn" id="retry">Recommencer</button></div></div>
+  <h2 class="sec-h">Correction</h2><ol class="review">${review}</ol>`);
+  const key=Q.key;document.getElementById('retry').addEventListener('click',()=>viewQuiz(key));
+}
+
+/* ---------- Lexique ---------- */
+function norm(s){return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');}
+function viewLex(){
+  show(`<nav class="crumb"><a href="#home">← Sommaire</a></nav>
+  <header class="ch-head"><p class="eyebrow">${GLOSS.length} termes · renvoi au chapitre</p><h1>Lexique</h1></header>
+  <label class="sr" for="lexq">Rechercher un terme</label>
+  <input id="lexq" class="lex-search" type="search" placeholder="Rechercher : BFR, goodwill, ROIC…" autocomplete="off">
+  <dl class="lex" id="lexl"></dl><p id="lexnone" class="muted" hidden>Aucun terme ne correspond. Essaie un mot plus court.</p>`);
+  const L=document.getElementById('lexl');
+  const sorted=GLOSS.slice().sort((a,b)=>a[0].localeCompare(b[0],'fr'));
+  function draw(v){const qn=norm(v.trim());const items=sorted.filter(g=>!qn||norm(g[0]+' '+g[1]).includes(qn));
+    L.innerHTML=items.map(g=>`<div class="lex-item"><dt>${g[0]}</dt><dd>${g[1]} <a href="#c${g[2]}">Chap. ${g[2]}</a></dd></div>`).join('');
+    document.getElementById('lexnone').hidden=items.length>0;}
+  draw('');document.getElementById('lexq').addEventListener('input',e=>draw(e.target.value));
+}
+
+/* ---------- Simulateurs ---------- */
+function initWidgets(root){root.querySelectorAll('[data-widget]').forEach(el=>{const f=WIDGETS[el.dataset.widget];if(f)f(el);});}
+function acc(n){n=Math.round(n);return n<0?'('+nf(-n)+')':nf(n);}
+WIDGETS.cascade=function(el){
+  const P=[
+    {k:'ca',l:"Chiffre d'affaires",min:300000,max:700000,st:10000,v:500000,u:'€'},
+    {k:'cdv',l:'Coût des ventes, en % du CA',min:20,max:70,st:1,v:40,u:'%'},
+    {k:'chg',l:'Charges opérationnelles (salaires, loyer, publicité)',min:150000,max:300000,st:5000,v:220000,u:'€'},
+    {k:'amo',l:'Amortissements',min:0,max:50000,st:1000,v:18000,u:'€'},
+    {k:'int',l:'Intérêts de la dette',min:0,max:30000,st:1000,v:4000,u:'€'},
+    {k:'tax',l:"Taux d'impôt",min:0,max:40,st:1,v:25,u:'%'}];
+  function calc(v){const cv=v.ca*v.cdv/100,mb=v.ca-cv,ebitda=mb-v.chg,ebit=ebitda-v.amo,rai=ebit-v.int,imp=rai>0?rai*v.tax/100:0,rn=rai-imp;return{ca:v.ca,cv,mb,chg:v.chg,ebitda,amo:v.amo,ebit,int:v.int,rai,imp,rn};}
+  const base=calc(Object.fromEntries(P.map(p=>[p.k,p.v])));
+  el.innerHTML=`<p class="eyebrow">Simulateur · compte de résultat du Fournil</p><div class="w-grid"><div>${P.map(p=>`<div class="ctrl"><label for="cas-${p.k}">${p.l}</label><output id="cas-${p.k}-o" for="cas-${p.k}"></output><input type="range" id="cas-${p.k}" min="${p.min}" max="${p.max}" step="${p.st}" value="${p.v}"></div>`).join('')}<button type="button" class="btn small" data-reset>Revenir aux chiffres de départ</button></div><div class="w-out"><div class="tw"><table class="stmt" data-tab></table></div><p class="w-delta" data-delta aria-live="polite"></p></div></div>`;
+  const pc=(a,b)=>b?nf(a/b*100,1)+' %':'–';
+  function upd(){
+    const v={};P.forEach(p=>{v[p.k]=+el.querySelector('#cas-'+p.k).value;el.querySelector('#cas-'+p.k+'-o').textContent=p.u==='€'?nf(v[p.k])+' €':v[p.k]+' %';});
+    const r=calc(v);
+    el.querySelector('[data-tab]').innerHTML=`<thead><tr><th>Ligne</th><th class="n">€</th><th class="n">% CA</th></tr></thead><tbody>
+      <tr><td>Chiffre d'affaires</td><td class="n">${acc(r.ca)}</td><td class="n">100,0 %</td></tr>
+      <tr class="neg"><td>Coût des ventes</td><td class="n">(${nf(Math.round(r.cv))})</td><td class="n"></td></tr>
+      <tr class="sub"><td>Marge brute</td><td class="n">${acc(r.mb)}</td><td class="n">${pc(r.mb,r.ca)}</td></tr>
+      <tr class="neg"><td>Charges opérationnelles</td><td class="n">(${nf(r.chg)})</td><td class="n"></td></tr>
+      <tr class="sub"><td>EBITDA</td><td class="n">${acc(r.ebitda)}</td><td class="n">${pc(r.ebitda,r.ca)}</td></tr>
+      <tr class="neg"><td>Amortissements</td><td class="n">(${nf(r.amo)})</td><td class="n"></td></tr>
+      <tr class="sub"><td>Résultat opérationnel</td><td class="n">${acc(r.ebit)}</td><td class="n">${pc(r.ebit,r.ca)}</td></tr>
+      <tr class="neg"><td>Intérêts</td><td class="n">(${nf(r.int)})</td><td class="n"></td></tr>
+      <tr class="neg"><td>Impôt</td><td class="n">(${nf(Math.round(r.imp))})</td><td class="n"></td></tr>
+      <tr class="tot"><td>Résultat net</td><td class="n">${acc(r.rn)}</td><td class="n">${pc(r.rn,r.ca)}</td></tr></tbody>`;
+    const d=base.rn?(r.rn-base.rn)/Math.abs(base.rn)*100:0;const dca=(r.ca-base.ca)/base.ca*100;
+    const same=Math.abs(r.rn-base.rn)<1;
+    el.querySelector('[data-delta]').innerHTML=same?`Situation de départ : résultat net de <b>${nf(base.rn)} €</b>. Bouge un curseur.`:
+      `Résultat net : <b>${r.rn<0?'perte de '+nf(-Math.round(r.rn)):nf(Math.round(r.rn))} €</b>, soit <span class="${d>=0?'up':'down'}">${d>=0?'+':'−'}${nf(Math.abs(d),0)} %</span> par rapport au départ${Math.abs(dca)>0.01?`, pour un chiffre d'affaires en ${dca>=0?'hausse':'baisse'} de ${nf(Math.abs(dca),0)} %`:''}.`;
+  }
+  P.forEach(p=>el.querySelector('#cas-'+p.k).addEventListener('input',upd));
+  el.querySelector('[data-reset]').addEventListener('click',()=>{P.forEach(p=>{el.querySelector('#cas-'+p.k).value=p.v;});upd();});
+  upd();
+};
+WIDGETS.prix=function(el){
+  const D={SAN:{n:'Sanofi',p:72,eps:7.83,fcf:8089,sh:1200,div:4.12},SU:{n:'Schneider',p:255,eps:8.59,fcf:4635,sh:562.3,div:4.20},FGR:{n:'Eiffage',p:99,eps:11.01,fcf:null,sh:92.8,div:4.80}};
+  let cur='SAN';
+  el.innerHTML=`<p class="eyebrow">Simulateur · et si le cours bougeait ?</p><div class="seg-ctrl" role="group" aria-label="Entreprise">${Object.keys(D).map(k=>`<button type="button" data-c="${k}" aria-pressed="${k===cur}">${D[k].n}</button>`).join('')}</div><div class="ctrl"><label for="px-r">Cours de l'action</label><output id="px-o" for="px-r"></output><input type="range" id="px-r" min="50" max="150" step="1" value="100"></div><div class="kpis" data-k></div><p class="note" style="margin:12px 0 0" data-n></p>`;
+  const r=el.querySelector('#px-r');
+  function upd(){
+    const d=D[cur],pct=+r.value,p=d.p*pct/100,cap=p*d.sh/1000;
+    el.querySelector('#px-o').textContent=nf(p,2)+' € ('+(pct>=100?'+':'−')+Math.abs(pct-100)+' %)';
+    const fy=d.fcf?nf(d.fcf/(p*d.sh)*100,1)+' %':'n. c.';
+    el.querySelector('[data-k]').innerHTML=`<div class="kpi"><b>${nf(cap,cap<20?1:0)} Md€</b><span>Capitalisation</span></div><div class="kpi"><b>${nf(p/d.eps,1)}</b><span>PER sur le BNPA 2025</span></div><div class="kpi"><b>${fy}</b><span>FCF ÷ capitalisation</span></div><div class="kpi"><b>${nf(d.div/p*100,1)} %</b><span>Rendement du dividende</span></div>`;
+    el.querySelector('[data-n]').textContent=`Cours de référence : ${nf(d.p)} € au 18/10/2026. Bénéfice (${nf(d.eps,2)} € par action) et dividende (${nf(d.div,2)} €) restent fixes : seul le prix payé change.${d.fcf?'':' FCF d\'Eiffage non comparable à sa capitalisation, à cause des minoritaires d\'APRR.'}`;
+  }
+  el.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>{cur=b.dataset.c;el.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));r.value=100;upd();}));
+  r.addEventListener('input',upd);upd();
+};
+
+/* ---------- Navigation ---------- */
+function route(){
+  const h=(location.hash||'').slice(1);
+  if(/^c\d+$/.test(h))return viewChapter(h);
+  if(/^q\d+$/.test(h))return viewQuiz('c'+h.slice(1));
+  if(h==='final')return viewQuiz('final');
+  if(h==='lexique')return viewLex();
+  return viewHome();
+}
+window.addEventListener('hashchange',route);
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const h=a.getAttribute('href');const curH=location.hash||'#home';if(h===curH){e.preventDefault();route();}});
+document.getElementById('homeBtn').addEventListener('click',()=>{if(location.hash==='#home'||!location.hash)route();else location.hash='home';});
+route();
+initSync();
+</script>
+
+</body>
+</html>

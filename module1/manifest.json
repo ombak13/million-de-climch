@@ -1,0 +1,24 @@
+{
+  "name": "Lire une entreprise",
+  "short_name": "Module 1",
+  "description": "Module 1 d'analyse fondamentale : comptes, BNPA, dette, cash-flow et ROIC",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F4F5F9",
+  "theme_color": "#F4F5F9",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
